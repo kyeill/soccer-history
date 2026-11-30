@@ -5410,7 +5410,13 @@
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
-"2026-11-29":{},
+"2026-11-29":{
+"kit":"Away",
+"opp_bg":"#ff0000",
+"opp_font":"#ffffff",
+"team_bg":"#15203a",
+"team_font":"#b9656c"
+},
 "2026-12-02":{
 "footer":"Midweek",
 "kit":"Home",
