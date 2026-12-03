@@ -186,11 +186,21 @@ def espn_score(date, home_id, away_id):
         return None, None
 
 
-# A LISTING NOBODY HAS, supplied by him (2026-10-15). The three seasons before
-# the Premier League's own feed begins depend on livesoccertv, which has
-# nothing for this one -- queried under both spellings of both clubs. Keyed by
-# the card's own id, since a date holds ten matches.
-NET_FIX = {"w2015-09-20-364-381": ["USA Network"]}   # Liverpool 1-1 Norwich
+# A LISTING NOBODY HAS, supplied by him. Keyed by the card's own id, since a
+# date holds ten matches. Two reasons a match ends up here: the three seasons
+# before the Premier League's own feed begins depend on livesoccertv, which
+# had nothing for Liverpool v Norwich under either spelling of either club
+# (2026-10-15); and ESPN deletes a broadcast once a match is a few weeks old
+# (see nets_store), which is how Forest v Man City slipped through before
+# data/nets.json existed to catch it.
+NET_FIX = {
+    "w2015-09-20-364-381": ["USA Network"],              # Liverpool 1-1 Norwich (2026-10-15)
+    "w2026-11-07-393-382": ["NBC"],                      # Forest v Man City (2026-12-03)
+}
+# AND ONE HE RULED OUT the same day: Ipswich v Aston Villa, MW12, 28 November
+# 2026, the other 17:30 Saturday no source had a channel for. NBC did not show
+# it, so it is not a card and needs no entry -- written down so nobody goes
+# looking for it twice.
 
 
 # ESPN DELETES A MATCH'S BROADCAST once it is a few weeks old, and the
@@ -257,27 +267,49 @@ def rank(nets):
     return best
 
 
+# WHICH MATCH SKY HAD, where no source can say (his call 2026-12-03). These
+# are the only three of the 24 Sunday ties the channel cannot settle: in each
+# one the single match with a listing is on the overflow feed and the one Sky
+# plainly had has nothing in any source. HE NAMED THESE, from knowing the
+# games -- they are not read off anything, which is why they are written down
+# here rather than inferred. Keyed (season, matchweek) -> the flat pair.
+SKY_FIX = {
+    (2014, 5): ("mancity", "chelsea"),       # 21 Sep 2014, over Everton v Palace
+    (2015, 33): ("tottenham", "manutd"),     # 10 Apr 2016, over Liverpool v Stoke
+    (2015, 37): ("mancity", "arsenal"),      # 8 May 2016, over Liverpool v Watford
+}
+
+
 def sky_pick(season, group, ids):
     """Which of two kickoffs at the Sunday window time is his Sky Sunday: the
     one that went out on the BEST US channel.
 
-    NOT HIS RULE YET -- flagged to him 2026-12-03, and the only reason it is
-    here is that without it the switch to the league's schedule would have
-    moved two cards. The old fixture list and the new one order a tied pair
-    oppositely, and the window was whichever came first, so 2014-15 MW29
-    would have slid off Manchester United v Tottenham onto Everton v
-    Newcastle, and 2018-19 MW35 off Cardiff v Liverpool onto Arsenal v
-    Crystal Palace. Both of those were right before and wrong after.
+    HIS CALL 2026-12-03. THE UK CHANNEL WOULD BE THE REAL ANSWER -- Sky
+    picked one and that is what the window means -- but the Premier League's
+    broadcasting feed answers with US broadcasters whatever country you ask
+    it for (GBR, FRA, DEU, AUS and no account header all come back
+    "United States"), and livesoccertv geolocates its schedule pages. The US
+    channel mirrors the UK pick anyway: NBC carried whichever match Sky had
+    chosen on a real network and pushed the rest onto NBC Sports Gold.
+
     It happens 24 times in fourteen seasons (MW38 aside) and the ranking
-    settles 21 of them: one match goes out on NBC, NBCSN, USA Network or
-    CNBC and the rest are on NBC Sports Gold or nothing at all.
-    The three it cannot settle are 2014-15 MW5, 2015-16 MW33 and 2015-16
-    MW37, where the only match with a channel listed is on the overflow feed
-    and the one Sky plainly had -- Manchester City v Chelsea, Tottenham v
-    Manchester United, Manchester City v Arsenal -- has nothing anywhere.
+    settles 21: one match goes out on NBC, NBCSN, USA Network or CNBC and the
+    rest are on the overflow feed or nothing. The other three are in SKY_FIX.
+
+    It also has to be a rule at all because the fixture lists disagree: the
+    old one and the new one order a tied pair oppositely, so without this the
+    2026-12-03 source switch would have slid 2014-15 MW29 off Manchester
+    United v Tottenham onto Everton v Newcastle, and 2018-19 MW35 off Cardiff
+    v Liverpool onto Arsenal v Crystal Palace.
     """
-    best = sorted(group, key=lambda f: rank(us_nets(season, f, ids)))
-    return best[0]
+    want = SKY_FIX.get((season, group[0]["md"]))
+    if want:
+        for f in group:
+            if (h.flat(f["home"]), h.flat(f["away"])) == want:
+                return f
+        print("  WARN: SKY_FIX %s %d matches nothing that Sunday"
+              % (h.season_label(season), group[0]["md"]))
+    return sorted(group, key=lambda f: rank(us_nets(season, f, ids)))[0]
 
 
 def nbc_pick(season, group, ids):

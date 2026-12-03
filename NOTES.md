@@ -189,21 +189,30 @@ Norwich v Tottenham on NBC against West Ham v Leicester on NBC Sports Gold,
 so the old ordering was right by luck; 2025-26 MW30 had Arsenal v Everton on
 USA Network against Chelsea v Newcastle on NBCSN, so that weekend has none.
 
-SUNDAY, NOT HIS CALL YET -- flagged to him, and in only because without it
-the switch moved two cards the wrong way. The pick is the match that went out
-on the BEST US channel, ranked by tv.LSTV_ORDER, which is already his
-preference order. It happens 24 times (MW38 aside) and settles 21: one match
-goes out on NBC, NBCSN, USA Network or CNBC and the rest are on NBC Sports
-Gold or nothing. It CORRECTED SIX CARDS that had been showing the overflow
-game instead of the Super Sunday one -- 2017-18 MW37, 2018-19 MW3 and MW12,
-2019-20 MW6, MW10 and MW14.
+SUNDAY, ALSO HIS CALL: the match that went out on the BEST US channel, ranked
+by tv.LSTV_ORDER, which is already his preference order. It happens 24 times
+(MW38 aside) and settles 21: one match goes out on NBC, NBCSN, USA Network or
+CNBC and the rest are on NBC Sports Gold or nothing. It CORRECTED SIX CARDS
+that had been showing the overflow game instead of the Super Sunday one --
+2017-18 MW37, 2018-19 MW3 and MW12, 2019-20 MW6, MW10 and MW14.
 
-THE THREE IT CANNOT SETTLE are 2014-15 MW5, 2015-16 MW33 and 2015-16 MW37,
-where the only match with any channel listed is on the overflow feed and the
-one Sky plainly had -- Manchester City v Chelsea, Tottenham v Manchester
-United, Manchester City v Arsenal -- has nothing in any source. Those three
-cards still show whichever the fixture list prints first, which is the wrong
-match in all probability.
+HE ASKED FOR THE UK CHANNEL INSTEAD, which is what a window actually means --
+Sky picked one. It is not reachable. The Premier League's broadcasting feed
+answers with US broadcasters whatever country you ask it for: GBR, FRA, DEU
+and AUS all come back "country": "United States", and so does the call with
+no account header. livesoccertv geolocates its schedule pages -- every one
+cached here has channel links ending -usa/. The US channel is a faithful
+mirror of the UK pick anyway, which is WHY the ranking works: NBC carried
+whichever match Sky had chosen on a real network and pushed the rest onto
+NBC Sports Gold. 2019-20 MW10 is the clean case -- Liverpool v Tottenham on
+NBC, Arsenal v Crystal Palace and Norwich v Manchester United both on Gold.
+
+THE THREE IT CANNOT SETTLE are in windows.SKY_FIX: 2014-15 MW5, 2015-16 MW33
+and 2015-16 MW37, where the only match with any channel listed is on the
+overflow feed and the one Sky had has nothing in any source. HE NAMED THEM
+from knowing the games -- Manchester City v Chelsea, Tottenham v Manchester
+United, Manchester City v Arsenal. They are not read off anything, which is
+why they are written down rather than inferred.
 
 
 ## What a source deletes has to be kept (2026-12-03)
@@ -221,11 +230,11 @@ sheet-cache already keep every other derived fact a source later loses: a live
 answer wins and is written back, the stored one stands in. Seeded from the 660
 cards the daily build had already published.
 
-TWO UNKNOWNS REMAIN, both this season, both past the point where the data was
-recoverable: the 17:30 Saturdays of MW10 (Nottingham Forest v Manchester City)
-and MW12 (Ipswich v Aston Villa). No source names a channel, so neither is a
-card. MW11's Newcastle v Arsenal is NOT an unknown -- livesoccertv has it on
-USA Network, so it is correctly not an NBC Saturday.
+TWO WERE UNRECOVERABLE and he settled them the same day: MW10's Nottingham
+Forest v Manchester City WAS on NBC and is now in NET_FIX; MW12's Ipswich v
+Aston Villa was NOT, so it is not a card and needs no entry. MW11's Newcastle
+v Arsenal was never an unknown -- livesoccertv has it on USA Network, so it is
+correctly not an NBC Saturday.
 
 
 ## The league labels the season in progress differently (2026-12-03)

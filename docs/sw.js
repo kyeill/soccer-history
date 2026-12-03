@@ -1,5 +1,5 @@
 
-const CACHE="soccer-history-20261203-093638";
+const CACHE="soccer-history-20261203-100341";
 const ASSETS=["./","./index.html","./manifest.webmanifest"];
 self.addEventListener("install",e=>{
   self.skipWaiting();
