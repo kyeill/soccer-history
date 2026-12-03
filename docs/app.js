@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261203-100341. Modelled on games-history's Michigan view (michCard): one card
+   20261203-101415. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261203-100341";
+const BUILD = "20261203-101415";
 const CARD = [0x1e, 0x1e, 0x23];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
@@ -270,6 +270,37 @@ function usPlace(m) {
   return m.where === "N" && m.place ? cityOf(m) : "";
 }
 function upcoming(m) { return !!m.upcoming || !!m.status; }
+
+/* WHICH SLOT A LEAGUE MATCH KICKED OFF IN (his call 2026-12-03), read on the
+   UK clock, which is the clock a window is defined on -- the Eastern one
+   drifts by an hour in the weeks when the two countries change at different
+   dates. Saturday splits three ways around the 3pm blackout.
+
+   STANDARD IS THE WHOLE 3 O'CLOCK HOUR, not 15:00 to the minute: ESPN files
+   two of them late (15:07 in April 2014, 15:15 in April 2023) and they are
+   plainly the same slot. Nothing else kicks off on a Saturday between 15:15
+   and 17:30, so the hour boundary costs nothing.
+
+   WEEKNIGHT IS EVERY MONDAY-TO-FRIDAY MATCH, evening or not, so the five
+   options leave none of the 532 out. Thirteen are the festive programme
+   rather than a weeknight -- eight Boxing Days and two 28 Decembers in the
+   afternoon, three New Year's Days at 17:30 -- flagged to him 2026-12-03.
+
+   Premier League only: the cups and Europe have no window. */
+function plWindow(m) {
+  if (m.comp !== "PL" || !m.uk || !m.ukdow) return null;
+  const mins = +m.uk.slice(0, 2) * 60 + +m.uk.slice(3, 5);
+  if (m.ukdow === "Sun") return "sun";
+  if (m.ukdow !== "Sat") return "week";
+  if (mins < 15 * 60) return "satearly";
+  return mins < 16 * 60 ? "satstd" : "satlate";
+}
+const PL_WINDOW = [["Early Saturday", "satearly"], ["Standard", "satstd"],
+                   ["Late Saturday", "satlate"], ["Sunday", "sun"],
+                   ["Weeknight", "week"]];
+// the button cycles in this order, and its label is the state it is IN --
+// as the sort button's is (2026-12-03)
+const WHEN = [["all", "All Matches"], ["done", "Completed"], ["up", "Upcoming"]];
 function won(m) { return m.result === "W"; }
 function lost(m) { return m.result === "L"; }
 function isFinal(m) {
@@ -1078,7 +1109,7 @@ function defaults() {
     : (years.length ? Math.max.apply(null, years) : null);
   return { season: open, comp: null, team: null, hl: null, ko: false,
            type: null, rival: rivals ? ARSENAL : null, net: null,
-           kit: null, elim: false };
+           kit: null, elim: false, when: "all", plw: null };
 }
 // a Premier League year is a season: 2026-27, not 2026 (his call
 // 2026-10-02). USMNT and Atlanta play calendar years, so they keep theirs.
@@ -1096,6 +1127,11 @@ function passes(m, skip) {
     return false;
   }
   if (skip !== "kit" && FILT.kit && (m.mx || {}).kit !== FILT.kit) return false;
+  if (skip !== "plw" && FILT.plw && plWindow(m) !== FILT.plw) return false;
+  // no skip: the button is not a menu, and letting it narrow the OTHER menus
+  // is the point -- pick Upcoming and the Year list holds only years with one
+  if (FILT.when && FILT.when !== "all"
+      && (FILT.when === "done") === upcoming(m)) return false;
   // THE TYPE OF A WINDOWS MATCH (his call 2026-10-09): what happened on the
   // card, or which window it was. It replaced the Window menu, which offered
   // only the latter.
@@ -1272,10 +1308,32 @@ function filterBar() {
         rank(a) - rank(b) || a.localeCompare(b, "en", { sensitivity: "base" }));
       h += group("Kit", select("kit", "All Kits", list.map(k => [k, k]), FILT.kit));
     }
+    // HIS PL WINDOW (2026-12-03): only the slots a match in view actually
+    // used, so the menu never offers an empty choice
+    const slots = new Set();
+    MATCHES.filter(x => passes(x, "plw")).forEach(x => {
+      const w = plWindow(x);
+      if (w) slots.add(w);
+    });
+    if (FILT.plw) slots.add(FILT.plw);
+    if (slots.size) {
+      h += group("PL Window", select("plw", "All PL Windows",
+        PL_WINDOW.filter(p => slots.has(p[1])), FILT.plw));
+    }
   }
   // the late goals are read for Spurs only
-  if (VIEW === "spurs") h += group("Highlights", select("hl", "All Matches", HL, FILT.hl));
-  h += group("", '<button class="f" data-act="ko" aria-pressed="' + !!FILT.ko +
+  // "All Highlights", not "All Matches": the status button says that now, and
+  // two controls reading the same words two rows apart is a trap (2026-12-03).
+  // It also brings the menu into line with every other one -- All Years, All
+  // Competitions, All Kits.
+  if (VIEW === "spurs") h += group("Highlights", select("hl", "All Highlights", HL, FILT.hl));
+  // ALL MATCHES / COMPLETED / UPCOMING (his call 2026-12-03), one button that
+  // cycles. Only his own tab has fixtures still to play.
+  const when = FILT.when || "all";
+  const whenBtn = VIEW === "spurs"
+    ? '<button class="f" data-act="when" aria-pressed="' + (when !== "all") +
+      '">' + (WHEN.find(w => w[0] === when) || WHEN[0])[1] + "</button>" : "";
+  h += group("", whenBtn + '<button class="f" data-act="ko" aria-pressed="' + !!FILT.ko +
     '">Knockouts</button><button class="f" data-act="sort">' +
     (SORT === "asc" ? "Oldest First" : "Newest First") + "</button>");
   return h;
@@ -1433,12 +1491,19 @@ async function init() {
       FILT.ko = !FILT.ko;
       // every knockout ever, not just this season's
       if (FILT.ko) FILT.season = null;
+    } else if (b.dataset.act === "when") {
+      const i = WHEN.findIndex(w => w[0] === (FILT.when || "all"));
+      FILT.when = WHEN[(i + 1) % WHEN.length][0];
+      // UPCOMING MEANS EVERY ONE STILL TO PLAY, not this season's alone --
+      // as Knockouts and Elimination already do
+      if (FILT.when === "up") FILT.season = null;
     }
     draw();
   });
   document.getElementById("clearbtn").addEventListener("click", () => {
     FILT = { season: null, comp: null, team: null, hl: null, ko: false,
-             type: null, rival: null };
+             type: null, rival: null, net: null, kit: null, elim: false,
+             when: "all", plw: null };
     draw();
     window.scrollTo({ top: 0 });
   });

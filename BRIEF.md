@@ -297,6 +297,17 @@ SIX ON THE USMNT TAB (his calls 2026-10-16):
   (each home/away pairing happens once a season). Club names need a mapping
   ("Arsenal FC" vs ESPN "Arsenal").
 
+## Tottenham tab filters (2026-12-03)
+
+- **All Matches / Completed / Upcoming** -- one button that cycles, label is
+  the state it is in. Upcoming clears the Year, as Knockouts does.
+- **PL Window** -- which slot a league match kicked off in, on the UK clock:
+  Early Saturday (before 15:00), Standard (the 3pm hour, which catches the two
+  ESPN files late), Late Saturday (17:30 on), Sunday, Weeknight. The five
+  partition all 532 league matches and exclude the 205 cup and European ones.
+  WEEKNIGHT IS EVERY MONDAY-TO-FRIDAY MATCH so nothing is orphaned; 13 are the
+  festive programme rather than a weeknight.
+
 ## Built so far (2026-09-21)
 
 Tabs for Tottenham (737 matches), USMNT (140) and Atlanta (56). Tottenham: Year /
