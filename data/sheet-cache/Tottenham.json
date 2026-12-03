@@ -5420,6 +5420,8 @@
 "2026-12-02":{
 "footer":"Midweek",
 "kit":"Home",
+"opp_bg":"#cc0000",
+"opp_font":"#000000",
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
