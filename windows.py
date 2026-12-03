@@ -56,7 +56,14 @@ def parse(season):
         m = re.match(r"^\s*[A-Z][a-z]{2}\s+([A-Z][a-z]{2})\s+(\d{1,2})(?:\s+(\d{4}))?\s*$", line)
         if m:
             mon, day, year = MONTHS[m.group(1)], int(m.group(2)), m.group(3)
-            year = int(year) if year else (season if mon >= 7 else season + 1)
+            # AUGUST OPENS A SEASON, so a month before it belongs to the
+            # following year. The test used to be "mon >= 7", which read
+            # 2019-20's Covid restart -- it ran into JULY 2020 -- as July
+            # 2019, a year early: the weekday then came out wrong and three
+            # matchweeks lost their windows. The league's own schedule
+            # supplies every season but 2013-14 now, so this no longer
+            # decides anything, but the trap is not worth leaving in.
+            year = int(year) if year else (season if mon >= 8 else season + 1)
             date = "%04d-%02d-%02d" % (year, mon, day)
             continue
         body = line.strip()
@@ -80,6 +87,57 @@ def parse(season):
                     "home": home.strip(), "away": away.strip(),
                     "hs": int(hs) if hs else None, "as": int(as_) if as_ else None})
     return out
+
+
+# ------------------------------------------------------- the fixture list
+# EACH SOURCE FOR WHAT IT IS AUTHORITATIVE ABOUT (2026-12-03):
+#
+#   WHEN a fixture kicked off -> the Premier League's own schedule (tv.py).
+#   WHICH MATCHWEEK it belongs to -> openfootball (harvest.matchweeks).
+#
+# The window population used to come from openfootball entire, because it is
+# the only source with the official matchweek. But it publishes a kickoff TIME
+# only once the broadcasters confirm one, so a matchweek it has not got yet
+# sits in its file as a provisional ten-match "Sat 15:00" block and no window
+# can be read off it. That cost 27 cards: 18 of this season from MW10 on, 3 in
+# 2025-26 whose Sunday times it had an hour early (BST written as UTC), and 6
+# in 2019-20.
+#
+# The league's schedule has every one of the 380, with real times -- but its
+# "gameweek" is the round a fixture was PLAYED in, not the one it belongs to,
+# and the two disagree 234 times across fourteen seasons wherever a fixture
+# was rearranged (NOTES.md, 2026-10-29: openfootball is the right one).
+# Taking the time from one and the matchweek from the other is what BRIEF.md
+# already prescribes for the Tottenham tab, and it joins on the home/away
+# pair, which happens once a season.
+#
+# This is also why 2013-14 needs no exception any more: the feed's gameweek
+# numbering for that season is nonsense -- it runs to 40 -- but its KICKOFFS
+# are fine, and the matchweek no longer comes from it.
+
+
+def fixture_list(season):
+    """That season's fixtures, with the league's kickoffs under
+    openfootball's matchweek: [{md, date, uk, home, away, hs, as}]."""
+    got = tv.schedule(season)
+    mw = h.matchweeks(season)
+    if got and mw:
+        out, lost = [], set()
+        for f in got:
+            md = mw.get((h.flat(f["home"]), h.flat(f["away"])))
+            if md is None:
+                lost.add("%s v %s" % (f["home"], f["away"]))
+                continue
+            out.append(dict(f, md=md))
+        if lost:
+            print("  WARN: %s, %d fixtures with no openfootball matchweek: %s"
+                  % (h.season_label(season), len(lost), ", ".join(sorted(lost)[:4])))
+        return out
+    # a brand-new season neither source has yet, or an outage with nothing
+    # cached: openfootball alone still carries the matchweek
+    print("  WARN: %s falling back to openfootball alone (schedule %d, matchweeks %d)"
+          % (h.season_label(season), len(got), len(mw)))
+    return parse(season)
 
 
 def nets_for(date, home_id, away_id):
@@ -135,16 +193,112 @@ def espn_score(date, home_id, away_id):
 NET_FIX = {"w2015-09-20-364-381": ["USA Network"]}   # Liverpool 1-1 Norwich
 
 
+# ESPN DELETES A MATCH'S BROADCAST once it is a few weeks old, and the
+# league's own US listing stopped being populated after 2024-25 (both found
+# 2026-12-03). So for a recent season the ONLY record of what showed a match
+# is the one taken while it was fresh -- and the NBC Saturday gate turns a
+# card away without it. Spurs v Crystal Palace on 31 October 2026 went out on
+# NBC, was on the site, and vanished from a rebuild a month later.
+#
+# It is kept in data/nets.json, which is committed, the way tv.json and
+# sheet-cache already keep every other derived fact a source later loses: a
+# live answer wins and is written back, and the stored one stands in when the
+# source has gone quiet.
+_nets = None
+
+
+def nets_store():
+    global _nets
+    if _nets is None:
+        _nets = h.load_data("nets.json", {})
+    return _nets
+
+
+def save_nets():
+    if _nets is not None:
+        h.save_data("nets.json", _nets)
+
+
 def us_nets(season, f, ids):
     """The US broadcast of one fixture: ESPN for the newest seasons, the
-    Premier League's own listing for 2016-17 to 2023-24 (see tv.py)."""
+    Premier League's own listing for 2016-17 to 2023-24 (see tv.py), and
+    data/nets.json for whatever both have since forgotten."""
+    home, away = ids.get(h.flat(f["home"])), ids.get(h.flat(f["away"]))
     nets = []
     if season >= TV_FROM:
-        nets, _ = nets_for(f["date"], ids.get(h.flat(f["home"])),
-                           ids.get(h.flat(f["away"])))
+        nets, _ = nets_for(f["date"], home, away)
     if not nets:
         nets = tv.networks(season, f["home"], f["away"])
-    return tv.clean(nets)
+    nets = tv.clean(nets)
+    key = "%s|%s|%s" % (f["date"], home, away)
+    st = nets_store()
+    if not nets:
+        return list(st.get(key, []))
+    # today's listing can still change; a played match's never does
+    if f["date"] < dt.date.today().isoformat():
+        st[key] = nets
+    return nets
+
+
+def channels(season, f, ids):
+    """Every US channel any source names for one fixture."""
+    return set(us_nets(season, f, ids)) | set(tv.clean(
+        tv.networks(season, f["home"], f["away"])))
+
+
+def rank(nets):
+    """How prominent the best channel a match went out on was: 0 is NBC, and
+    the overflow streams sort last. tv.LSTV_ORDER is already his preference
+    order for exactly this -- the networks he watches, then the streams."""
+    best = len(tv.LSTV_ORDER)
+    for n in nets:
+        if n in tv.LSTV_ORDER:
+            best = min(best, tv.LSTV_ORDER.index(n))
+    return best
+
+
+def sky_pick(season, group, ids):
+    """Which of two kickoffs at the Sunday window time is his Sky Sunday: the
+    one that went out on the BEST US channel.
+
+    NOT HIS RULE YET -- flagged to him 2026-12-03, and the only reason it is
+    here is that without it the switch to the league's schedule would have
+    moved two cards. The old fixture list and the new one order a tied pair
+    oppositely, and the window was whichever came first, so 2014-15 MW29
+    would have slid off Manchester United v Tottenham onto Everton v
+    Newcastle, and 2018-19 MW35 off Cardiff v Liverpool onto Arsenal v
+    Crystal Palace. Both of those were right before and wrong after.
+    It happens 24 times in fourteen seasons (MW38 aside) and the ranking
+    settles 21 of them: one match goes out on NBC, NBCSN, USA Network or
+    CNBC and the rest are on NBC Sports Gold or nothing at all.
+    The three it cannot settle are 2014-15 MW5, 2015-16 MW33 and 2015-16
+    MW37, where the only match with a channel listed is on the overflow feed
+    and the one Sky plainly had -- Manchester City v Chelsea, Tottenham v
+    Manchester United, Manchester City v Arsenal -- has nothing anywhere.
+    """
+    best = sorted(group, key=lambda f: rank(us_nets(season, f, ids)))
+    return best[0]
+
+
+def nbc_pick(season, group, ids):
+    """Which of two 17:30 Saturday kickoffs is the NBC Saturday.
+
+    HIS CALL 2026-12-03: THE ONE ON NBC ITSELF, never NBCSN, and no card at
+    all when NBC showed neither -- it is possible for neither to be his.
+    (Nor when NBC somehow showed both, which has never happened: one card a
+    weekend is the whole point, so an ambiguous pair is no pick.)
+    Before this the window was whichever the fixture list happened to print
+    first, which is no rule: openfootball and the league's own schedule order
+    a tied pair oppositely.
+
+    It happens twice in fourteen seasons. 2019-20 MW20 (28 December 2019)
+    had Norwich v Tottenham on NBC and West Ham v Leicester on NBC Sports
+    Gold, so the old ordering was right by luck. 2025-26 MW30 (14 March
+    2026) had Arsenal v Everton on USA Network and Chelsea v Newcastle on
+    NBCSN, so NBC showed neither and that weekend has no NBC Saturday.
+    """
+    on = [f for f in group if "NBC" in channels(season, f, ids)]
+    return on[0] if len(on) == 1 else None
 
 
 def collect(teams):
@@ -161,15 +315,30 @@ def collect(teams):
         # the other Sunday time when the week has nothing at the usual one
         sun_pref = sunday_time(season)
         sun_other = SUNDAY_EARLY if sun_pref == SUNDAY_LATE else SUNDAY_LATE
-        fixtures = parse(season)
-        sundays = {}
+        fixtures = fixture_list(season)
+        # the preferred time wins outright; a tie AT that time goes to the
+        # better channel (see sky_pick)
+        sun_tied = {}
         for f in fixtures:
-            if dow(f) != "Sun":
+            if dow(f) != "Sun" or f["uk"] not in (sun_pref, sun_other):
                 continue
-            if f["uk"] in (sun_pref, sun_other):
-                have = sundays.get(f["md"])
-                if not have or (have["uk"] != sun_pref and f["uk"] == sun_pref):
-                    sundays[f["md"]] = f
+            group = sun_tied.setdefault(f["md"], [])
+            if group and group[0]["uk"] != f["uk"]:
+                # 2016-18 ran both times: the era's own time is the window
+                if group[0]["uk"] == sun_pref:
+                    continue
+                group.clear()
+            # a split matchweek's LATER weekend is not the window, as on
+            # Saturday; the earlier date wins outright
+            if group and group[0]["date"] != f["date"]:
+                if group[0]["date"] < f["date"]:
+                    continue
+                group.clear()
+            group.append(f)
+        sundays = {}
+        for md, group in sun_tied.items():
+            sundays[md] = (group[0] if len(group) == 1
+                           else sky_pick(season, group, ids))
         # SATURDAY IS ALWAYS EXACTLY 17:30 UK, AND ALWAYS ONE MATCH (his
         # calls 2026-10-09). A matchweek split over two weekends -- 2019-20
         # MW26, 2023-24 MW21 -- has two of them, and the window is the FIRST.
@@ -178,10 +347,20 @@ def collect(teams):
         # two cards, Newcastle v Leicester in 2014-15 MW8 with no channel
         # listed anywhere, and Liverpool v Fulham in 2025-26 MW32, which NBC
         # did show at 11:30 ET.
-        saturdays = {}
+        # A tied pair on ONE day is settled by NBC (see nbc_pick); a pair on
+        # two different days is a split matchweek, and the window is the
+        # FIRST weekend's, which is what dropping the later date does.
+        tied = {}
         for f in sorted(fixtures, key=lambda f: (f["date"], f["uk"])):
-            if dow(f) == "Sat" and f["uk"] == SATURDAY:
-                saturdays.setdefault(f["md"], f)
+            if dow(f) != "Sat" or f["uk"] != SATURDAY:
+                continue
+            group = tied.setdefault(f["md"], [])
+            if not group or group[0]["date"] == f["date"]:
+                group.append(f)
+        saturdays = {}
+        for md, group in tied.items():
+            saturdays[md] = (group[0] if len(group) == 1
+                             else nbc_pick(season, group, ids))
         # NEITHER SLOT FALLS BACK (his calls 2026-10-09). A window is its
         # own kickoff time or it is nothing: 17:30 UK on a Saturday, 16:30 on
         # a Sunday (16:00 to 2018-19). A weekend whose schedule never reached
@@ -241,8 +420,7 @@ def collect(teams):
             # and NBC from EITHER is enough. Today this turns away nothing
             # extra: all 297 surviving cards name NBC and not one is unknown.
             if label == "NBC Saturday":
-                said = set(nets) | set(tv.clean(
-                    tv.networks(season, f["home"], f["away"])))
+                said = set(nets) | channels(season, f, ids)
                 if "NBC" not in said:
                     continue
                 m["nets"] = sorted(said)
@@ -256,6 +434,8 @@ def collect(teams):
     horizon = (today + dt.timedelta(days=(6 - today.weekday()) % 7)).isoformat()
     out = [m for m in out if m["hs"] is not None or m["date"] <= horizon]
     tv.save()
+    tv.save_schedule()
+    save_nets()
     out.sort(key=lambda m: (m["date"], m["time"]))
     played = [m for m in out if m["hs"] is not None]
     print("  windows: %d matches (%d played)" % (len(out), len(played)))

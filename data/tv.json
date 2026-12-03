@@ -287,6 +287,7 @@
 "2016|southampton|chelsea": [
 "NBC"
 ],
+"2016|southampton|everton": [],
 "2016|southampton|mancity": [
 "NBC"
 ],
@@ -624,6 +625,9 @@
 ],
 "2017|everton|tottenham": [
 "CNBC"
+],
+"2017|everton|watford": [
+"NBC Sports Gold"
 ],
 "2017|huddersfield|arsenal": [
 "USANBC"
@@ -1248,6 +1252,10 @@
 "NBCSN",
 "Telemundo"
 ],
+"2018|mancity|manutd": [
+"NBCSN",
+"Telemundo"
+],
 "2018|mancity|newcastle": [
 "NBC",
 "Universo"
@@ -1556,6 +1564,9 @@
 "NBCSN",
 "USANBC"
 ],
+"2019|burnley|brighton": [
+"Peacock"
+],
 "2019|burnley|chelsea": [
 "NBC"
 ],
@@ -1655,6 +1666,7 @@
 "NBCSN",
 "USANBC"
 ],
+"2019|everton|bournemouth": [],
 "2019|everton|chelsea": [
 "NBCSN",
 "USANBC"
@@ -1685,6 +1697,10 @@
 "NBC",
 "Universo"
 ],
+"2019|leicester|manutd": [
+"NBC",
+"Universo"
+],
 "2019|leicester|newcastle": [
 "NBCSN",
 "Telemundo"
@@ -1696,6 +1712,10 @@
 "2019|liverpool|arsenal": [
 "NBC",
 "Universo"
+],
+"2019|liverpool|astonvilla": [
+"NBCSN",
+"Telemundo"
 ],
 "2019|liverpool|chelsea": [
 "NBCSN",
@@ -1733,6 +1753,9 @@
 "NBCSN",
 "Telemundo"
 ],
+"2019|mancity|norwich": [
+"Peacock"
+],
 "2019|mancity|tottenham": [
 "NBC",
 "Telemundo"
@@ -1740,6 +1763,10 @@
 "2019|manutd|arsenal": [
 "NBCSN",
 "Universo"
+],
+"2019|manutd|astonvilla": [
+"NBCSN",
+"Telemundo"
 ],
 "2019|manutd|chelsea": [
 "NBCSN",
@@ -1771,6 +1798,9 @@
 "NBC",
 "Universo"
 ],
+"2019|newcastle|liverpool": [
+"Peacock"
+],
 "2019|newcastle|manutd": [
 "NBCSN",
 "Telemundo"
@@ -1785,6 +1815,9 @@
 "NBCSN",
 "USANBC"
 ],
+"2019|norwich|burnley": [
+"NBC"
+],
 "2019|norwich|chelsea": [
 "NBCSN"
 ],
@@ -1795,6 +1828,9 @@
 "2019|norwich|mancity": [
 "NBC",
 "Universo"
+],
+"2019|norwich|manutd": [
+"NBC Sports Gold"
 ],
 "2019|norwich|tottenham": [
 "NBC",
@@ -1820,6 +1856,9 @@
 ],
 "2019|southampton|chelsea": [
 "NBC Sports Gold"
+],
+"2019|southampton|sheffutd": [
+"Peacock"
 ],
 "2019|southampton|tottenham": [
 "NBCSN"
@@ -1934,12 +1973,19 @@
 "NBCSN",
 "USANBC"
 ],
+"2019|westham|astonvilla": [
+"NBCSN",
+"USANBC"
+],
 "2019|westham|chelsea": [
 "NBCSN",
 "Universo"
 ],
 "2019|westham|crystalpalace": [
 "NBC"
+],
+"2019|westham|leicester": [
+"NBC Sports Gold"
 ],
 "2019|westham|tottenham": [
 "NBCSN",
@@ -1952,6 +1998,9 @@
 "2019|wolves|arsenal": [
 "NBCSN",
 "Telemundo"
+],
+"2019|wolves|burnley": [
+"NBC Sports Gold"
 ],
 "2019|wolves|chelsea": [
 "NBC Sports Gold"
@@ -2219,6 +2268,9 @@
 "NBCSN",
 "Universo"
 ],
+"2020|leeds|westbrom": [
+"Peacock"
+],
 "2020|leicester|arsenal": [
 "NBCSN"
 ],
@@ -2239,6 +2291,11 @@
 ],
 "2020|liverpool|chelsea": [
 "Peacock"
+],
+"2020|liverpool|crystalpalace": [
+"NBC",
+"Peacock",
+"Telemundo"
 ],
 "2020|liverpool|everton": [
 "NBC",
@@ -2274,6 +2331,10 @@
 "2020|mancity|chelsea": [
 "NBC",
 "Universo"
+],
+"2020|mancity|everton": [
+"CNBC",
+"Peacock"
 ],
 "2020|mancity|leicester": [
 "NBCSN",
@@ -2325,6 +2386,9 @@
 "NBCSN"
 ],
 "2020|sheffutd|arsenal": [
+"Peacock"
+],
+"2020|sheffutd|burnley": [
 "Peacock"
 ],
 "2020|sheffutd|chelsea": [
@@ -2443,6 +2507,9 @@
 "NBC",
 "Universo"
 ],
+"2020|westham|southampton": [
+"Peacock"
+],
 "2020|westham|tottenham": [
 "Peacock"
 ],
@@ -2454,6 +2521,10 @@
 ],
 "2020|wolves|chelsea": [
 "NBCSN"
+],
+"2020|wolves|manutd": [
+"NBC",
+"Peacock"
 ],
 "2020|wolves|newcastle": [
 "NBC",
@@ -2567,6 +2638,9 @@
 "NBC",
 "Universo"
 ],
+"2021|brentford|leeds": [
+"Peacock"
+],
 "2021|brentford|liverpool": [
 "NBCSN",
 "Universo"
@@ -2610,12 +2684,18 @@
 "Peacock",
 "Universo"
 ],
+"2021|brighton|westham": [
+"Peacock"
+],
 "2021|burnley|arsenal": [
 "NBCSN"
 ],
 "2021|burnley|chelsea": [
 "USA Network",
 "Universo"
+],
+"2021|burnley|newcastle": [
+"Peacock"
 ],
 "2021|burnley|tottenham": [
 "Peacock"
@@ -2697,6 +2777,9 @@
 "NBCSN",
 "Telemundo"
 ],
+"2021|crystalpalace|manutd": [
+"Peacock"
+],
 "2021|crystalpalace|tottenham": [
 "NBCSN",
 "Universo"
@@ -2751,6 +2834,9 @@
 "NBCSN",
 "Universo"
 ],
+"2021|leicester|southampton": [
+"Peacock"
+],
 "2021|leicester|tottenham": [
 "USA Network"
 ],
@@ -2787,8 +2873,17 @@
 "NBC",
 "Universo"
 ],
+"2021|liverpool|wolves": [
+"Peacock",
+"Universo"
+],
 "2021|mancity|arsenal": [
 "Peacock"
+],
+"2021|mancity|astonvilla": [
+"NBC",
+"Peacock",
+"Telemundo"
 ],
 "2021|mancity|chelsea": [
 "Peacock"
@@ -3079,6 +3174,9 @@
 "USA Network",
 "Universo"
 ],
+"2022|astonvilla|brighton": [
+"Peacock"
+],
 "2022|astonvilla|chelsea": [
 "Peacock"
 ],
@@ -3119,6 +3217,9 @@
 "2022|brentford|chelsea": [
 "USA Network",
 "Universo"
+],
+"2022|brentford|mancity": [
+"Peacock"
 ],
 "2022|brentford|manutd": [
 "NBC",
@@ -3223,12 +3324,19 @@
 "NBC",
 "Universo"
 ],
+"2022|crystalpalace|nottinghamforest": [
+"Peacock"
+],
 "2022|crystalpalace|tottenham": [
 "USA Network"
 ],
 "2022|everton|arsenal": [
 "USA Network",
 "Universo"
+],
+"2022|everton|bournemouth": [
+"Peacock",
+"USA Network"
 ],
 "2022|everton|chelsea": [
 "USA Network",
@@ -3290,6 +3398,9 @@
 "2022|leicester|tottenham": [
 "Peacock"
 ],
+"2022|leicester|westham": [
+"Peacock"
+],
 "2022|liverpool|arsenal": [
 "Peacock"
 ],
@@ -3336,6 +3447,9 @@
 "USA Network"
 ],
 "2022|manutd|chelsea": [
+"Peacock"
+],
+"2022|manutd|fulham": [
 "Peacock"
 ],
 "2022|manutd|tottenham": [
@@ -3648,6 +3762,9 @@
 "Peacock",
 "Universo"
 ],
+"2023|brentford|newcastle": [
+"Peacock"
+],
 "2023|brentford|nottinghamforest": [
 "NBC",
 "Peacock",
@@ -3661,6 +3778,9 @@
 ],
 "2023|brighton|chelsea": [
 "Peacock"
+],
+"2023|brighton|manutd": [
+"CNBC"
 ],
 "2023|brighton|newcastle": [
 "NBC",
@@ -3691,6 +3811,9 @@
 ],
 "2023|burnley|everton": [
 "NBC",
+"Peacock"
+],
+"2023|burnley|nottinghamforest": [
 "Peacock"
 ],
 "2023|burnley|tottenham": [
@@ -3767,6 +3890,9 @@
 "2023|crystalpalace|arsenal": [
 "Peacock"
 ],
+"2023|crystalpalace|astonvilla": [
+"Peacock"
+],
 "2023|crystalpalace|chelsea": [
 "USA Network",
 "Universo"
@@ -3837,6 +3963,9 @@
 "Peacock",
 "Telemundo"
 ],
+"2023|liverpool|wolves": [
+"Peacock"
+],
 "2023|luton|arsenal": [
 "Peacock"
 ],
@@ -3846,6 +3975,9 @@
 ],
 "2023|luton|chelsea": [
 "USA Network"
+],
+"2023|luton|fulham": [
+"Peacock"
 ],
 "2023|luton|liverpool": [
 "Telemundo",
@@ -3873,6 +4005,10 @@
 "Peacock"
 ],
 "2023|mancity|tottenham": [
+"Peacock"
+],
+"2023|mancity|westham": [
+"NBC",
 "Peacock"
 ],
 "2023|mancity|wolves": [
@@ -4230,6 +4366,7 @@
 "2025|leeds|newcastle": [
 "NBC"
 ],
+"2025|liverpool|fulham": [],
 "2025|mancity|brentford": [],
 "2025|manutd|brighton": [],
 "2025|manutd|chelsea": [],
@@ -4248,6 +4385,49 @@
 "Universo"
 ],
 "2025|wolves|mancity": [],
+"2026|arsenal|brighton": [],
+"2026|arsenal|mancity": [],
+"2026|arsenal|manutd": [],
+"2026|arsenal|newcastle": [],
+"2026|astonvilla|manutd": [],
+"2026|astonvilla|tottenham": [],
+"2026|bournemouth|astonvilla": [],
+"2026|brentford|tottenham": [],
+"2026|chelsea|brentford": [],
+"2026|chelsea|nottinghamforest": [],
+"2026|chelsea|tottenham": [],
+"2026|coventry|astonvilla": [],
+"2026|coventry|nottinghamforest": [],
+"2026|crystalpalace|leeds": [],
+"2026|hull|astonvilla": [],
+"2026|hull|liverpool": [],
+"2026|hull|newcastle": [],
+"2026|ipswich|astonvilla": [],
+"2026|ipswich|everton": [],
+"2026|liverpool|arsenal": [],
+"2026|liverpool|bournemouth": [],
+"2026|liverpool|manutd": [],
+"2026|liverpool|tottenham": [],
+"2026|mancity|arsenal": [],
+"2026|mancity|chelsea": [],
+"2026|mancity|tottenham": [],
+"2026|manutd|astonvilla": [],
+"2026|manutd|fulham": [],
+"2026|manutd|liverpool": [],
+"2026|manutd|nottinghamforest": [],
+"2026|manutd|tottenham": [],
+"2026|newcastle|arsenal": [],
+"2026|newcastle|astonvilla": [],
+"2026|nottinghamforest|arsenal": [],
+"2026|nottinghamforest|brighton": [],
+"2026|nottinghamforest|coventry": [],
+"2026|nottinghamforest|mancity": [],
+"2026|sunderland|leeds": [],
+"2026|sunderland|mancity": [],
+"2026|tottenham|crystalpalace": [],
+"2026|tottenham|everton": [],
+"2026|tottenham|leeds": [],
+"2026|tottenham|newcastle": [],
 "d2013-08-17|arsenal|astonvilla": [
 "NBCSN",
 "NBC Sports App"
@@ -5508,6 +5688,10 @@
 "NBCSN",
 "NBC Sports App",
 "Universo"
+],
+"d2015-03-15|everton|newcastle": [
+"PL Extra Time",
+"NBC Sports App"
 ],
 "d2015-03-15|manutd|tottenham": [
 "NBCSN",
@@ -7421,10 +7605,35 @@
 "d2026-10-25|sunderland|leeds": [],
 "d2026-10-31|tottenham|crystalpalace": [],
 "d2026-11-01|liverpool|arsenal": [],
+"d2026-11-07|nottinghamforest|mancity": [],
+"d2026-11-08|manutd|astonvilla": [
+"USA Network",
+"Telemundo"
+],
+"d2026-11-21|newcastle|arsenal": [
+"USA Network",
+"Telemundo"
+],
+"d2026-11-22|liverpool|manutd": [
+"USA Network",
+"Telemundo"
+],
+"d2026-11-28|ipswich|astonvilla": [],
+"d2026-11-29|arsenal|mancity": [],
+"d2026-12-12|mancity|chelsea": [],
+"d2026-12-13|coventry|astonvilla": [],
+"d2026-12-19|liverpool|tottenham": [],
+"d2026-12-20|arsenal|manutd": [],
 "d2026-12-26|hull|liverpool": [],
 "d2026-12-27|manutd|nottinghamforest": [],
 "d2027-01-02|bournemouth|astonvilla": [],
 "d2027-01-03|mancity|tottenham": [],
+"d2027-01-16|astonvilla|manutd": [],
+"d2027-01-17|tottenham|leeds": [],
+"d2027-01-23|arsenal|newcastle": [],
+"d2027-01-24|manutd|liverpool": [],
+"d2027-01-30|chelsea|nottinghamforest": [],
+"d2027-01-31|mancity|arsenal": [],
 "d2027-05-23|brentford|hull": [],
 "d2027-05-30|ipswich|everton": []
 }

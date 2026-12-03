@@ -286,7 +286,9 @@ SIX ON THE USMNT TAB (his calls 2026-10-16):
 - **Don't use FPL's `event` as the matchweek.** It's the fantasy gameweek,
   and FPL moves postponed matches into it: Man City v Arsenal 2019-20 (played
   17 June 2020) is FPL event **39**.
-- **Use openfootball** instead:
+- **Use openfootball for the MATCHWEEK ONLY** -- its kickoff times are not
+  published until the broadcasters confirm them, and it writes some of them in
+  UTC where the fixture was BST (NOTES 2026-12-03):
   `raw.githubusercontent.com/openfootball/england/master/{YYYY-YY}/1-premierleague.txt`.
   It covers every season from 2013-14, keeps the official matchweek
   (that match is under "Matchday 28"), and gives **UK local** kickoff times.
@@ -308,8 +310,12 @@ the daily build.
 Second tab, two views (a segmented bar, as in games-history):
 
 - **TV Windows** -- every Saturday and Sunday window match since 2013-14,
-  by matchweek -- the build prints the count, which grows every weekend. Fixtures and UK kickoff times from openfootball;
-  ESPN gives the US network (2024-25 on) and the crests. THE SUNDAY WINDOW
+  by matchweek -- the build prints the count, which grows every weekend.
+  KICKOFFS from the Premier League's own schedule, MATCHWEEK from
+  openfootball, joined on the home/away pair (NOTES 2026-12-03: openfootball
+  only publishes a time once the broadcasters confirm one, and the league's
+  "gameweek" is the round a fixture was played in). ESPN gives the US network
+  (2024-25 on) and the crests, and data/nets.json keeps it once ESPN forgets. THE SUNDAY WINDOW
   MOVED: 16:00 UK to 2018-19, 16:30 from 2019-20 -- read per season, with the
   other time taken when a matchweek has nothing at the usual one (2016-18 used
   both). Saturday is 17:30 UK throughout. Upcoming only to the coming Sunday.

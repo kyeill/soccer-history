@@ -28,6 +28,7 @@ NAMES = {"NBC": "NBC", "USANBCSN": "NBCSN", "USANET": "USA Network", "USACNBC": 
 
 _seasons = {}
 _index = {}
+_raw = {}
 _store = None
 
 
@@ -38,11 +39,20 @@ def get(url):
 
 
 def season_id(season):
-    """Their compSeason id for "2016/17"."""
+    """Their compSeason id for a season.
+
+    THE LABEL IS NOT ALWAYS "2026/27" (found 2026-12-03). A finished season
+    reads "2025/26", but the one IN PROGRESS reads "English Premier League
+    Season 2026/2027" -- so a lookup for the short form found nothing and the
+    current season had no id at all, every year, until the label settled after
+    the season ended. It went unnoticed because ESPN carries the networks from
+    2024-25 on, so nothing on a card was missing. Both spellings are accepted
+    now, exact match first.
+    """
     if not _seasons:
         for page in range(6):
             try:
-                d = get("%s/competitions/1/compseasons?page=%d&pageSize=10" % (API, page))
+                d = get("%s/competitions/1/compseasons?page=%d&pageSize=20" % (API, page))
             except Exception as e:
                 print("  WARN: Premier League seasons: %s" % e, file=sys.stderr)
                 break
@@ -50,17 +60,29 @@ def season_id(season):
                 _seasons[c["label"]] = int(c["id"])
             if page + 1 >= (d.get("pageInfo") or {}).get("numPages", 0):
                 break
-    return _seasons.get("%d/%d" % (season, (season + 1) % 100))
+    want = ("%d/%02d" % (season, (season + 1) % 100), "%d/%d" % (season, season + 1))
+    for w in want:
+        if w in _seasons:
+            return _seasons[w]
+    for w in want:
+        for label, sid in _seasons.items():
+            if w in label:
+                return sid
+    return None
 
 
-def fixtures(season):
-    """{(home flat, away flat): fixture id} for a season."""
-    if season in _index:
-        return _index[season]
-    out = {}
+def season_fixtures(season):
+    """Every fixture the league lists for a season, as it gives them.
+
+    ONE FETCH PER SEASON, shared by fixtures() and schedule(): both want the
+    same four pages, and asking twice drew read timeouts off the feed.
+    """
+    if season in _raw:
+        return _raw[season]
+    got = []
     sid = season_id(season)
     if sid:
-        for page in range(6):
+        for page in range(8):
             url = ("%s/fixtures?comps=1&compSeasons=%d&page=%d&pageSize=100&sort=asc"
                    "&statuses=C,U" % (API, sid, page))
             try:
@@ -68,14 +90,110 @@ def fixtures(season):
             except Exception as e:
                 print("  WARN: Premier League fixtures %s: %s" % (season, e), file=sys.stderr)
                 break
-            for f in d.get("content") or []:
-                teams = [t["team"]["name"] for t in f.get("teams") or []]
-                if len(teams) == 2:
-                    out[(h.flat(teams[0]), h.flat(teams[1]))] = int(f["id"])
+            got += d.get("content") or []
             if page + 1 >= (d.get("pageInfo") or {}).get("numPages", 0):
                 break
+    _raw[season] = got
+    return got
+
+
+def fixtures(season):
+    """{(home flat, away flat): fixture id} for a season."""
+    if season in _index:
+        return _index[season]
+    out = {}
+    for f in season_fixtures(season):
+        teams = [t["team"]["name"] for t in f.get("teams") or []]
+        if len(teams) == 2:
+            out[(h.flat(teams[0]), h.flat(teams[1]))] = int(f["id"])
     _index[season] = out
     return out
+
+
+# ------------------------------------------------------- the fixture list
+# WHO PLAYED WHOM, WHEN, IN WHICH MATCHWEEK -- which is what picks a TV window
+# (see windows.py). This is the league's own schedule, and it replaced
+# openfootball there on 2026-12-03: openfootball carries the official
+# matchweek, but it only publishes a kickoff TIME once the broadcasters have
+# confirmed it, so a matchweek it has not got yet sits in its file as a
+# provisional ten-match "Sat 15:00" block and no window can be read off it.
+#
+# Kept in data/schedule.json, one entry per season: a finished season never
+# changes, and a feed outage then reads the last good copy rather than
+# emptying the view.
+MONTHS_SHORT = {m: i + 1 for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
+_sched = None
+
+
+def sched_store():
+    global _sched
+    if _sched is None:
+        _sched = h.load_data("schedule.json", {})
+    return _sched
+
+
+def save_schedule():
+    if _sched is not None:
+        h.save_data("schedule.json", _sched)
+
+
+def kickoff(label):
+    """"Sun 6 Dec 2026, 16:30 GMT" -> ("2026-12-06", "16:30"). The time is
+    LOCAL UK, which is the whole point of reading it off the league: it is
+    the clock a window is defined on."""
+    head, time = label.rsplit(",", 1)
+    bits = head.split()
+    if len(bits) != 4:
+        return None, None
+    _, day, mon, year = bits
+    if mon not in MONTHS_SHORT:
+        return None, None
+    return ("%04d-%02d-%02d" % (int(year), MONTHS_SHORT[mon], int(day)),
+            time.strip().split()[0])
+
+
+# stored as bare rows, not objects: the field names repeated 5,320 times
+# were two thirds of the file
+COLS = ("md", "date", "uk", "home", "away", "hs", "as")
+
+
+def rows_to_dicts(rows):
+    return [dict(zip(COLS, r)) for r in rows]
+
+
+def schedule(season):
+    """[{md, date, uk, home, away, hs, as}] for a season, or []."""
+    key = str(season)
+    st = sched_store()
+    if h.season_over(season) and key in st:
+        return rows_to_dicts(st[key])
+    out = []
+    for f in season_fixtures(season):
+        ko = f.get("kickoff") or {}
+        # COMPLETENESS 3 IS A CONFIRMED KICKOFF. Anything less is a date
+        # without a time, or nothing at all, and a window must not be read
+        # off a time nobody has set yet.
+        if ko.get("completeness") != 3 or not ko.get("label"):
+            continue
+        date, uk = kickoff(ko["label"])
+        if not date:
+            continue
+        teams = f.get("teams") or []
+        gw = (f.get("gameweek") or {}).get("gameweek")
+        if len(teams) != 2 or gw is None:
+            continue
+        # THEIR SCORES ARE JSON FLOATS -- 2.0, not 2 -- and a card would
+        # print "2.0-0.0" straight out of games.json (caught 2026-12-03)
+        score = lambda t: None if t.get("score") is None else int(t["score"])
+        out.append({"md": int(gw), "date": date, "uk": uk,
+                    "home": teams[0]["team"]["name"],
+                    "away": teams[1]["team"]["name"],
+                    "hs": score(teams[0]), "as": score(teams[1])})
+    if out:
+        st[key] = [[f[c] for c in COLS] for f in out]
+        return out
+    return rows_to_dicts(st.get(key, []))
 
 
 def store():

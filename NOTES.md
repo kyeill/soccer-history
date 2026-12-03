@@ -139,6 +139,105 @@ of the later matchweeks is just a fixture list that is not published yet, not
 data that has gone missing.
 
 
+## The windows read the league's kickoffs under openfootball's matchweek (2026-12-03)
+
+He asked why MW14 was not a Sky Sunday. It was -- Tottenham v Arsenal, Sunday
+6 December, 16:30 -- and the card was missing, along with every window from
+MW10 on. openfootball publishes a kickoff TIME only once the broadcasters
+confirm one, and a matchweek it has not got yet sits in its file as a
+provisional ten-match "Sat 15:00" block. The rules then correctly find no
+17:30 Saturday and no 16:30 Sunday and emit nothing, so nothing wrong was
+published -- the cards were simply absent, and had been since 1 November.
+
+SO EACH SOURCE NOW DOES WHAT IT IS AUTHORITATIVE ABOUT. The kickoff comes
+from the Premier League's own schedule, which has all 380 a season with real
+UK times. The matchweek stays openfootball's, joined on the home/away pair:
+the league's "gameweek" is the round a fixture was PLAYED in, and the two
+disagree 234 times across fourteen seasons wherever a fixture was rearranged
+(the 2026-10-29 audit settled that openfootball is the right one, and this
+is why 2013-14 needs no exception -- the feed runs that season to gameweek
+40, but its kickoffs are fine).
+
+IT RECOVERED 27 CARDS, 660 -> 673 after the horizon: 18 of this season from
+MW10 on, 6 in 2019-20 and 3 in 2025-26.
+
+The 2019-20 six were MY bug, not openfootball's. windows.parse() read the
+year off the month -- July meant pre-season -- and 2019-20 ran into July 2020
+because of Covid, so 48 restart fixtures came out a year early, with the
+wrong weekday, and MW33/35/37 lost their windows. Now August opens a season.
+
+The 2025-26 three were openfootball's: Liverpool v Arsenal MW3 and Liverpool
+v Manchester United MW8 sat in its file at Sunday 15:30, and Liverpool v
+Fulham MW32 at Saturday 16:30 -- BST written as UTC, an hour early, every
+one. THESE WERE THREE OF THE SIX HE ASKED ABOUT ON 2026-10-09 and was told
+were legitimately absent under the no-fallback rule. They were not. His other
+three were right: MW20 and MW37 have no 16:30 Sunday at all, and MW30 had two
+17:30 Saturdays with NBC on neither.
+
+
+## A tie in a window slot goes to the channel (2026-12-03)
+
+The Saturday rule said "exactly 17:30, and the first one if a matchweek has
+two" -- but when both kick off on the SAME day "first" was undefined, and it
+fell through to whatever order the fixture list printed. openfootball and the
+league's schedule order a tied pair oppositely, so the switch above would
+have moved cards for no reason.
+
+SATURDAY, HIS CALL: the one NBC ITSELF showed, never NBCSN, and no card when
+NBC showed neither. It happens twice in fourteen seasons. 2019-20 MW20 had
+Norwich v Tottenham on NBC against West Ham v Leicester on NBC Sports Gold,
+so the old ordering was right by luck; 2025-26 MW30 had Arsenal v Everton on
+USA Network against Chelsea v Newcastle on NBCSN, so that weekend has none.
+
+SUNDAY, NOT HIS CALL YET -- flagged to him, and in only because without it
+the switch moved two cards the wrong way. The pick is the match that went out
+on the BEST US channel, ranked by tv.LSTV_ORDER, which is already his
+preference order. It happens 24 times (MW38 aside) and settles 21: one match
+goes out on NBC, NBCSN, USA Network or CNBC and the rest are on NBC Sports
+Gold or nothing. It CORRECTED SIX CARDS that had been showing the overflow
+game instead of the Super Sunday one -- 2017-18 MW37, 2018-19 MW3 and MW12,
+2019-20 MW6, MW10 and MW14.
+
+THE THREE IT CANNOT SETTLE are 2014-15 MW5, 2015-16 MW33 and 2015-16 MW37,
+where the only match with any channel listed is on the overflow feed and the
+one Sky plainly had -- Manchester City v Chelsea, Tottenham v Manchester
+United, Manchester City v Arsenal -- has nothing in any source. Those three
+cards still show whichever the fixture list prints first, which is the wrong
+match in all probability.
+
+
+## What a source deletes has to be kept (2026-12-03)
+
+ESPN drops a match's broadcast from its scoreboard once the match is a few
+weeks old, and the league's own US listing stopped being populated after
+2024-25. So for a recent season the only record of what showed a match is the
+one taken while it was fresh -- and the NBC Saturday gate turns a card away
+without it. Tottenham v Crystal Palace on 31 October 2026 went out on NBC, was
+on the site, and vanished from a rebuild a month later on a machine whose
+cache did not happen to hold it.
+
+It is kept in data/nets.json now, which is committed, the way tv.json and
+sheet-cache already keep every other derived fact a source later loses: a live
+answer wins and is written back, the stored one stands in. Seeded from the 660
+cards the daily build had already published.
+
+TWO UNKNOWNS REMAIN, both this season, both past the point where the data was
+recoverable: the 17:30 Saturdays of MW10 (Nottingham Forest v Manchester City)
+and MW12 (Ipswich v Aston Villa). No source names a channel, so neither is a
+card. MW11's Newcastle v Arsenal is NOT an unknown -- livesoccertv has it on
+USA Network, so it is correctly not an NBC Saturday.
+
+
+## The league labels the season in progress differently (2026-12-03)
+
+tv.season_id() looked for "2026/27". A finished season reads that, but the one
+IN PROGRESS reads "English Premier League Season 2026/2027", so the current
+season had no id at all, every year, until the label settled after the season
+ended -- which meant tv.networks() could never answer for it. Nothing on a
+card was missing, because ESPN carries the networks from 2024-25 on, so it
+went unseen. Both spellings are accepted now, exact match first.
+
+
 ## A collapsed row group is invisible to gviz (2026-10-20)
 
 games-history caught this on 2026-09-14; it reached this repo on 2026-10-20,
