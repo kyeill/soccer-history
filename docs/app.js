@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261203-101415. Modelled on games-history's Michigan view (michCard): one card
+   20261203-102550. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261203-101415";
+const BUILD = "20261203-102550";
 const CARD = [0x1e, 0x1e, 0x23];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
@@ -281,10 +281,12 @@ function upcoming(m) { return !!m.upcoming || !!m.status; }
    plainly the same slot. Nothing else kicks off on a Saturday between 15:15
    and 17:30, so the hour boundary costs nothing.
 
-   WEEKNIGHT IS EVERY MONDAY-TO-FRIDAY MATCH, evening or not, so the five
-   options leave none of the 532 out. Thirteen are the festive programme
-   rather than a weeknight -- eight Boxing Days and two 28 Decembers in the
-   afternoon, three New Year's Days at 17:30 -- flagged to him 2026-12-03.
+   WEEKDAY IS EVERY MONDAY-TO-FRIDAY MATCH, evening or not, so the five
+   options leave none of the 532 out. He asked for "Weeknight" and renamed it
+   on 2026-12-03 once the thirteen that are not one turned up: eight Boxing
+   Days and two 28 Decembers in the afternoon, three New Year's Days at 17:30.
+   The festive programme, in other words, which the holiday marks already
+   name on the cards themselves.
 
    Premier League only: the cups and Europe have no window. */
 function plWindow(m) {
@@ -297,7 +299,7 @@ function plWindow(m) {
 }
 const PL_WINDOW = [["Early Saturday", "satearly"], ["Standard", "satstd"],
                    ["Late Saturday", "satlate"], ["Sunday", "sun"],
-                   ["Weeknight", "week"]];
+                   ["Weekday", "week"]];
 // the button cycles in this order, and its label is the state it is IN --
 // as the sort button's is (2026-12-03)
 const WHEN = [["all", "All Matches"], ["done", "Completed"], ["up", "Upcoming"]];
@@ -1174,8 +1176,15 @@ const BAR = ["─".repeat(12), null];
 function filterBar() {
   // each list offers only what the OTHER filters leave, so a choice can never
   // return nothing
-  const seasons = Array.from(new Set(MATCHES.filter(m => passes(m, "season"))
-    .map(m => m.season))).sort((a, b) => b - a);
+  // THE CHOSEN YEAR STAYS IN THE LIST even when nothing else leaves a match
+  // in it, as every other menu here already keeps its own choice. Without it
+  // the menu fell back to reading "All Years" while that year was still being
+  // filtered on -- visible from the moment Upcoming stopped clearing the Year
+  // (his call 2026-12-03): pick 2020-21, cycle to Upcoming, and the list is
+  // rightly empty but the menu said it was showing everything.
+  const years = new Set(MATCHES.filter(m => passes(m, "season")).map(m => m.season));
+  if (FILT.season != null) years.add(FILT.season);
+  const seasons = Array.from(years).sort((a, b) => b - a);
   let h = group("Year", select("season", "All Years",
     seasons.map(y => [yearLabel(y), y]), FILT.season));
   // TV Windows picks a window instead of a competition; Rivals picks the club
@@ -1322,11 +1331,10 @@ function filterBar() {
     }
   }
   // the late goals are read for Spurs only
-  // "All Highlights", not "All Matches": the status button says that now, and
-  // two controls reading the same words two rows apart is a trap (2026-12-03).
-  // It also brings the menu into line with every other one -- All Years, All
-  // Competitions, All Kits.
-  if (VIEW === "spurs") h += group("Highlights", select("hl", "All Highlights", HL, FILT.hl));
+  // "All Matches" is deliberate, and so is the fact that the status button
+  // says it too: I renamed this to "All Highlights" for the collision and he
+  // put it back the same day (2026-12-03).
+  if (VIEW === "spurs") h += group("Highlights", select("hl", "All Matches", HL, FILT.hl));
   // ALL MATCHES / COMPLETED / UPCOMING (his call 2026-12-03), one button that
   // cycles. Only his own tab has fixtures still to play.
   const when = FILT.when || "all";
@@ -1494,9 +1502,8 @@ async function init() {
     } else if (b.dataset.act === "when") {
       const i = WHEN.findIndex(w => w[0] === (FILT.when || "all"));
       FILT.when = WHEN[(i + 1) % WHEN.length][0];
-      // UPCOMING MEANS EVERY ONE STILL TO PLAY, not this season's alone --
-      // as Knockouts and Elimination already do
-      if (FILT.when === "up") FILT.season = null;
+      // IT STAYS INSIDE THE CHOSEN YEAR (his call 2026-12-03), unlike
+      // Knockouts and Elimination, which clear it
     }
     draw();
   });
