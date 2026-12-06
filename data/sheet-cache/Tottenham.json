@@ -5426,7 +5426,10 @@
 "team_font":"#132257"
 },
 "2026-12-05":{
+"border":"Opponent",
 "kit":"Home",
+"opp_bg":"#ef0107",
+"opp_font":"#ffffff",
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
