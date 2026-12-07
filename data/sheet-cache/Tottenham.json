@@ -5509,6 +5509,7 @@
 },
 "2026-12-06":{
 "border":"Opponent",
+"footer":"Scorers",
 "kit":"Home",
 "opp_bg":"#ef0107",
 "opp_font":"#ffffff",
