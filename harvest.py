@@ -1019,19 +1019,116 @@ SHEET_CACHE = os.path.join(DATA, "sheet-cache")
 SHEET_FLOOR = {"Tottenham": 600, "USMNT": 120, "Atlanta United": 45}
 RESNAP = "--resnap" in sys.argv
 
+# HIS ROW'S OTHER NAME (his call 2026-12-07). The date is how a row finds its
+# match, and in a season still being scheduled THE DATE MOVES: the league
+# confirms its broadcast picks five or six weeks out, and a fixture his sheet
+# holds on the provisional Saturday is played on the Sunday. Six of his
+# 2026-27 rows had drifted by 7 December 2026, four of them carrying colours
+# he had just written -- the Arsenal derby among them, which is how he found
+# it. The join said nothing; the cards simply read plain.
+#
+# So a marked row NO DATE CAN PLACE is tried again on YEAR + OPPONENT + COMP,
+# which his sheet already spells out -- "2026-27", "Arsenal", "Premier League
+# MW 14" -- and which a kickoff move does not touch. Only the Tottenham tab
+# is matched this way: USMNT and Atlanta take their Comp cell from the RAW
+# ESPN round, before others.tidy_stage respells it, so the same key would not
+# line up there. Neither tab has ever had a row drift.
+#
+# THE DATE STILL GOES FIRST, so nothing that already lands moves, and a
+# rescued row only ever takes a match the date left unmarked.
+SHEET_COMP = {"PL": "Premier League", "FAC": "FA Cup", "LC": "League Cup",
+              "UCL": "Champions League", "UEL": "Europa League",
+              "UECL": "Conference League", "USC": "Super Cup"}
 
-def sheet_cache(tab, live):
+
+def sheet_key(year, opp, comp):
+    """One comparable string from his Year, Opponent and Comp cells."""
+    return "|".join(" ".join(str(x or "").split()).lower()
+                    for x in (year, opp, comp))
+
+
+def sheet_comp(m):
+    """His Comp cell for one of his own matches: the competition, then the
+    matchweek or the round. sheet_csv.py writes the column from this same
+    function, so the two cannot drift apart."""
+    return SHEET_COMP[m["comp"]] + (
+        " MW %d" % m["mw"] if m.get("mw")
+        else (" " + m["stage"] if m.get("stage") else ""))
+
+
+def card_name(tid, teams):
+    """The opponent as his sheet writes it. teams[tid]["card"] is not set
+    until the end of the harvest and the marks go on long before that, so the
+    name is mapped here the same way."""
+    name = (teams.get(tid) or {}).get("name") or tid
+    return CARD_NAME.get(name, name)
+
+
+def apply_marks(tab, ms, marks, keys, keyfn=None):
+    """Put his rows on the matches: the date first, then the row's name.
+
+    See SHEET_COMP above. Whatever is left over after both passes is PRINTED
+    -- a marked row that reaches no card is the failure this whole mechanism
+    exists for, and it used to be silent."""
+    left, landed = dict(marks), set()
+    for m in ms:
+        if m["date"] in left:
+            m["mx"] = left.pop(m["date"])
+            landed.add(m["date"])
+    moved = []
+    if left and keyfn:
+        # one match per name, and a name two matches share is no name at all
+        by_key = {}
+        for m in ms:
+            if not m.get("mx"):
+                by_key.setdefault(keyfn(m), []).append(m)
+        for d in sorted(left):
+            k = keys.get(d)
+            hits = by_key.get(k) or [] if k else []
+            if len(hits) == 1 and not hits[0].get("mx"):
+                hits[0]["mx"] = left.pop(d)
+                moved.append("%s -> %s" % (d, hits[0]["date"]))
+                landed.add(d)
+    if moved:
+        print("  sheet: %s, %d marked rows landed by name, not by date -- HIS "
+              "DATES HAVE DRIFTED: %s" % (tab, len(moved), ", ".join(moved)))
+    # A ROW HE RE-DATES LEAVES ITS OLD COPY BEHIND, because the cache cannot
+    # forget (see SHEET_CACHE). Where that same Year|Opponent|Comp has already
+    # reached a card, the leftover is the old copy and not a loss -- counted,
+    # never warned about, or every date he ever corrects would nag for ever.
+    names = {keys[d] for d in landed if keys.get(d)}
+    stale = sorted(d for d in left if keys.get(d) and keys[d] in names)
+    lost = sorted(d for d in left if d not in stale)
+    if stale:
+        print("  sheet: %s, %d rows he has re-dated are still remembered at "
+              "their old date (%s) -- harmless; `python harvest.py --resnap` "
+              "with the tab expanded forgets them"
+              % (tab, len(stale), ", ".join(stale)))
+    if lost:
+        print("  WARN: %s, %d marked rows reach no match at all (check their "
+              "Date, Opponent and Comp cells): %s"
+              % (tab, len(lost), ", ".join(lost)), file=sys.stderr)
+
+
+def sheet_cache(tab, live, live_keys):
     """Merge a live tab read with the remembered one, and write it back."""
     path = os.path.join(SHEET_CACHE, tab + ".json")
-    old = {}
+    old, old_keys = {}, {}
     if os.path.exists(path) and not RESNAP:
         try:
-            old = json.load(open(path, encoding="utf-8")).get("rows") or {}
+            was = json.load(open(path, encoding="utf-8"))
+            old = was.get("rows") or {}
+            # THE NAMES ARE REMEMBERED TOO (2026-12-07), so a row that is
+            # collapsed when its date drifts can still be found by name.
+            old_keys = was.get("keys") or {}
         except (ValueError, TypeError, KeyError):
             print("  WARN: the %s cache is unreadable -- rebuilding it from "
                   "this read" % tab, file=sys.stderr)
     merged = dict(old)
     merged.update(live)
+    keys = dict(old_keys)
+    keys.update(live_keys)
+    keys = {d: k for d, k in keys.items() if d in merged}
     stood = len(merged) - len(live)
     if stood:
         print("  sheet: %s, %d rows stood in from the cache" % (tab, stood))
@@ -1042,10 +1139,10 @@ def sheet_cache(tab, live):
                         "live read does not return -- collapsed in the "
                         "browser, or a tab that failed -- stands in from here. "
                         "Rewrite with: python harvest.py --resnap",
-               "rows": merged},
+               "keys": keys, "rows": merged},
               open(path, "w", encoding="utf-8"), separators=(",", ":"),
               ensure_ascii=False, indent=0, sort_keys=True)
-    return merged
+    return merged, keys
 
 
 def sheet_date(s):
@@ -1058,8 +1155,18 @@ def sheet_date(s):
         return None
 
 
+def remembered(tab):
+    """His rows as the cache remembers them, for a read that came to nothing.
+    Only the MARKED ones, as the live path returns (2026-12-07): an empty row
+    handed to a match used to put a bare "mx": {} on the card."""
+    rows, keys = sheet_cache(tab, {}, {})
+    rows = floor_check(tab, rows)
+    return {d: mx for d, mx in rows.items() if mx}, keys
+
+
 def load_sheet(tab, dates):
-    """{date: his row} from one tab, via the gviz CSV export.
+    """({date: his row}, {date: its name}) from one tab, via the gviz CSV
+    export. The second is for the drift fallback -- see SHEET_COMP.
 
     A TAB THAT DOES NOT EXIST IS NOT AN ERROR TO GVIZ: it silently answers
     with the FIRST tab. Comparing against a made-up tab's answer is no test,
@@ -1076,10 +1183,10 @@ def load_sheet(tab, dates):
     except requests.RequestException as e:
         # a tab that would not load keeps every row it had
         print("  WARN: could not read the %s tab (%s)" % (tab, e), file=sys.stderr)
-        return floor_check(tab, sheet_cache(tab, {}))
+        return remembered(tab)
     rows = list(csv.reader(io.StringIO(body)))
     if not rows:
-        return {}
+        return {}, {}
     head = rows[0]
     # EVERY COLUMN IS READ BY ITS NAME, and a headerless one is simply skipped
     # -- he keeps working columns of his own in the sheet and asked that their
@@ -1093,15 +1200,26 @@ def load_sheet(tab, dates):
             col[k] = i
     if "date" not in col:
         print("  WARN: the %s tab has no Date column" % tab, file=sys.stderr)
-        return {}
+        return {}, {}
     found = [sheet_date(r[col["date"]]) for r in rows[1:] if col["date"] < len(r)]
     found = [d for d in found if d]
     hits = sum(1 for d in found if d in dates)
     if not found or hits < 0.5 * len(found):
         print("  WARN: the %s tab is missing (Google sent another tab: %d of %d dates match)"
               " -- its remembered rows stand in" % (tab, hits, len(found)), file=sys.stderr)
-        return floor_check(tab, sheet_cache(tab, {}))
-    out = {}
+        return remembered(tab)
+    out, ids = {}, {}
+    # TWO ROWS ON ONE DATE (2026-12-07). Correcting a drifted date is how this
+    # happens: he fixed three 2026-27 rows and typed the year as 26, which put
+    # them on top of three 2025-26 matches. The row written LAST used to win
+    # the date outright, which quietly took West Ham's colours off a 2026
+    # card and stripped Burnley's altogether.
+    #
+    # Now the FIRST row keeps the date and the rest are handed to the name
+    # pass, which is where a row with the wrong date belongs anyway. They are
+    # held outside the cache: a doubled date is a mistake to correct, not
+    # state to remember.
+    dupes, dupe_ids, seen, clash = {}, {}, {}, {}
     for raw in rows[1:]:
         cell = lambda k: (raw[col[k]] or "").strip() if k in col and col[k] < len(raw) else ""
         d = sheet_date(cell("date"))
@@ -1116,11 +1234,32 @@ def load_sheet(tab, dates):
         # EVERY DATED ROW IS REMEMBERED, marked or not: the floor counts rows
         # he HAS, and a tab he has not annotated yet -- USMNT, Atlanta -- is
         # full of blank ones. Only the marked ones reach a card.
+        who = ("%s %s" % (cell("year"), cell("opponent"))).strip() or d
+        key = sheet_key(cell("year"), cell("opponent"), cell("comp"))
+        if d in out:
+            slot, n = d, 2
+            while slot in dupes or slot == d:
+                slot, n = "%s#%d" % (d, n), n + 1
+            dupes[slot] = {k: v for k, v in mx.items() if v}
+            dupe_ids[slot] = key
+            clash.setdefault(d, [seen[d]]).append(who)
+            continue
         out[d] = {k: v for k, v in mx.items() if v}
-    merged = floor_check(tab, sheet_cache(tab, out))
+        ids[d], seen[d] = key, who
+    if clash:
+        print("  WARN: %s, %d dates are claimed by more than one row -- the "
+              "first keeps the date, the rest are placed by name: %s"
+              % (tab, len(clash), "; ".join(
+                  "%s (%s)" % (d, ", ".join(w)) for d, w in sorted(clash.items()))),
+              file=sys.stderr)
+    merged, keys = sheet_cache(tab, out, ids)
+    merged = floor_check(tab, merged)
     marked = {d: mx for d, mx in merged.items() if mx}
+    marked.update({d: mx for d, mx in dupes.items() if mx})
+    keys = dict(keys)
+    keys.update(dupe_ids)
     print("  sheet: %s tab, %d rows seen, %d marked" % (tab, len(merged), len(marked)))
-    return marked
+    return marked, keys
 
 
 def floor_check(tab, rows):
@@ -1213,12 +1352,14 @@ def main():
         key = (m["season"], m["comp"])
         seen_md[key] = seen_md.get(key, 0) + 1
         m["md"] = seen_md[key]
-    # his Sheet, matched on the date (Spurs never play twice in a day)
-    marks = load_sheet("Tottenham", {m["date"] for m in matches})
+    # his Sheet, matched on the date (Spurs never play twice in a day) and
+    # then on the row's own name, for a date that has drifted -- see SHEET_COMP
+    marks, keys = load_sheet("Tottenham", {m["date"] for m in matches})
     for m in matches:
         m["team"] = "spurs"
-        if m["date"] in marks:
-            m["mx"] = marks[m["date"]]
+    apply_marks("Tottenham", matches, marks, keys,
+                lambda m: sheet_key(season_label(m["season"]),
+                                    card_name(m["opp"], teams), sheet_comp(m)))
     # HIS FOOTER COLUMN IS THE WHOLE LINE (2026-10-07). Each part, split on a
     # bar, is either an INSTRUCTION -- "Scorers" puts the whole Tottenham list
     # on a card the Top Six rule would not give one, "Late Winner" and "Late
@@ -1260,12 +1401,13 @@ def main():
     us, atl = others.main()
     for key, tab, ms in (("usmnt", "USMNT", us), ("atlanta", "Atlanta United", atl)):
         ms = others.tidy(key, ms)
-        marks = load_sheet(tab, {m["date"] for m in ms})
+        marks, keys = load_sheet(tab, {m["date"] for m in ms})
+        # the date alone here: their Comp cell is written from the RAW ESPN
+        # round, which others.tidy_stage has already respelled by now
+        apply_marks(tab, ms, marks, keys)
         for m in ms:
             team_info(m["opp"], teams)
             m.pop("opp_name", None)
-            if m["date"] in marks:
-                m["mx"] = marks[m["date"]]
         matches += ms
     for t in (others.USA, others.ATL):
         team_info(t, teams)

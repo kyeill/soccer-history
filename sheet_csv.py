@@ -29,16 +29,15 @@ def write(name, rows):
 
 def spurs():
     g = json.load(open(os.path.join(HERE, "output", "games.json"), encoding="utf-8"))
-    names = {"PL": "Premier League", "FAC": "FA Cup", "LC": "League Cup",
-             "UCL": "Champions League", "UEL": "Europa League", "UECL": "Conference League",
-             "USC": "Super Cup"}
     rows = []
     for m in (m for m in g["matches"] if m.get("team", "spurs") == "spurs"):
         t = g["teams"].get(m["opp"], {})
-        comp = names[m["comp"]] + (" MW %d" % m["mw"] if m.get("mw") else
-                                   (" " + m["stage"] if m.get("stage") else ""))
-        rows.append([h.season_label(m["season"]), mdy(m["date"]), t.get("card") or t.get("name"),
-                     comp])
+        # THE COMP CELL COMES FROM harvest, not from a copy of its rules here
+        # (2026-12-07): the drift fallback matches his row on Year, Opponent
+        # and Comp, so two spellings of this column would break the join
+        # silently -- which is the very failure the fallback was added for.
+        rows.append([h.season_label(m["season"]), mdy(m["date"]),
+                     t.get("card") or t.get("name"), h.sheet_comp(m)])
     return rows
 
 

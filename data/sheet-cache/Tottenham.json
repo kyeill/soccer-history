@@ -1,5 +1,82 @@
 {
 "_note":"Last good read of his sheet, row by row. A row the live read does not return -- collapsed in the browser, or a tab that failed -- stands in from here. Rewrite with: python harvest.py --resnap",
+"keys":{
+"2025-08-13":"2025-26|paris saint-germain|super cup",
+"2025-08-16":"2025-26|burnley|premier league mw 1",
+"2025-08-23":"2025-26|manchester city|premier league mw 2",
+"2025-08-30":"2025-26|bournemouth|premier league mw 3",
+"2025-09-13":"2025-26|west ham united|premier league mw 4",
+"2025-09-16":"2025-26|villarreal|champions league league phase",
+"2025-09-20":"2025-26|brighton & hove albion|premier league mw 5",
+"2025-09-24":"2025-26|doncaster rovers|league cup third round",
+"2025-09-27":"2025-26|wolverhampton wanderers|premier league mw 6",
+"2025-09-30":"2025-26|bodø/glimt|champions league league phase",
+"2025-10-04":"2025-26|leeds united|premier league mw 7",
+"2025-10-19":"2025-26|aston villa|premier league mw 8",
+"2025-10-22":"2025-26|as monaco|champions league league phase",
+"2025-10-26":"2025-26|everton|premier league mw 9",
+"2025-10-29":"2025-26|newcastle united|league cup fourth round",
+"2025-11-01":"2025-26|chelsea|premier league mw 10",
+"2025-11-04":"2025-26|fc copenhagen|champions league league phase",
+"2025-11-08":"2025-26|manchester united|premier league mw 11",
+"2025-11-23":"2025-26|arsenal|premier league mw 12",
+"2025-11-26":"2025-26|paris saint-germain|champions league league phase",
+"2025-11-29":"2025-26|fulham|premier league mw 13",
+"2025-12-02":"2025-26|newcastle united|premier league mw 14",
+"2025-12-06":"2025-26|brentford|premier league mw 15",
+"2025-12-09":"2025-26|slavia prague|champions league league phase",
+"2025-12-14":"2025-26|nottingham forest|premier league mw 16",
+"2025-12-20":"2025-26|liverpool|premier league mw 17",
+"2025-12-28":"2025-26|crystal palace|premier league mw 18",
+"2026-01-01":"2025-26|brentford|premier league mw 19",
+"2026-01-04":"2025-26|sunderland|premier league mw 20",
+"2026-01-07":"2025-26|bournemouth|premier league mw 21",
+"2026-01-10":"2025-26|aston villa|fa cup third round",
+"2026-01-17":"2025-26|west ham united|premier league mw 22",
+"2026-01-20":"2025-26|borussia dortmund|champions league league phase",
+"2026-01-24":"2025-26|burnley|premier league mw 23",
+"2026-01-28":"2025-26|eintracht frankfurt|champions league league phase",
+"2026-01-31":"2026-27|sunderland|premier league mw 23",
+"2026-02-01":"2025-26|manchester city|premier league mw 24",
+"2026-02-07":"2025-26|manchester united|premier league mw 25",
+"2026-02-10":"2025-26|newcastle united|premier league mw 26",
+"2026-02-22":"2025-26|arsenal|premier league mw 27",
+"2026-03-01":"2025-26|fulham|premier league mw 28",
+"2026-03-05":"2025-26|crystal palace|premier league mw 29",
+"2026-03-10":"2025-26|atlético madrid|champions league round of 16",
+"2026-03-15":"2025-26|liverpool|premier league mw 30",
+"2026-03-18":"2025-26|atlético madrid|champions league round of 16",
+"2026-03-22":"2025-26|nottingham forest|premier league mw 31",
+"2026-04-12":"2025-26|sunderland|premier league mw 32",
+"2026-04-18":"2025-26|brighton & hove albion|premier league mw 33",
+"2026-04-25":"2025-26|wolverhampton wanderers|premier league mw 34",
+"2026-05-03":"2025-26|aston villa|premier league mw 35",
+"2026-05-11":"2025-26|leeds united|premier league mw 36",
+"2026-05-19":"2025-26|chelsea|premier league mw 37",
+"2026-05-24":"2025-26|everton|premier league mw 38",
+"2026-08-22":"2026-27|brentford|premier league mw 1",
+"2026-08-26":"2026-27|charlton athletic|league cup second round",
+"2026-08-29":"2026-27|newcastle united|premier league mw 2",
+"2026-09-05":"2026-27|nottingham forest|premier league mw 3",
+"2026-09-12":"2026-27|everton|premier league mw 4",
+"2026-09-15":"2026-27|liverpool|league cup third round",
+"2026-09-19":"2026-27|aston villa|premier league mw 5",
+"2026-10-10":"2026-27|manchester united|premier league mw 6",
+"2026-10-19":"2026-27|coventry city|premier league mw 7",
+"2026-10-24":"2026-27|chelsea|premier league mw 8",
+"2026-10-31":"2026-27|crystal palace|premier league mw 9",
+"2026-11-07":"2026-27|leeds united|premier league mw 10",
+"2026-11-21":"2026-27|ipswich town|premier league mw 11",
+"2026-11-29":"2026-27|sunderland|premier league mw 12",
+"2026-12-03":"2026-27|fulham|premier league mw 13",
+"2026-12-06":"2026-27|arsenal|premier league mw 14",
+"2026-12-14":"2026-27|hull city|premier league mw 15",
+"2026-12-19":"2026-27|liverpool|premier league mw 16",
+"2026-12-26":"2026-27|bournemouth|premier league mw 17",
+"2026-12-29":"2026-27|brighton & hove albion|premier league mw 18",
+"2027-01-03":"2026-27|manchester city|premier league mw 19",
+"2027-01-06":"2026-27|fulham|premier league mw 20"
+},
 "rows":{
 "2013-08-18":{
 "kit":"Home",
@@ -5181,6 +5258,11 @@
 "team_bg":"#ffffff",
 "team_font":"#d9d9d9"
 },
+"2026-01-31":{
+"kit":"Home",
+"team_bg":"#ffffff",
+"team_font":"#132257"
+},
 "2026-02-01":{
 "border":"Opponent",
 "footer":"Scorers",
@@ -5417,7 +5499,7 @@
 "team_bg":"#15203a",
 "team_font":"#b9656c"
 },
-"2026-12-02":{
+"2026-12-03":{
 "footer":"Midweek",
 "kit":"Home",
 "opp_bg":"#cc0000",
@@ -5425,7 +5507,7 @@
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
-"2026-12-05":{
+"2026-12-06":{
 "border":"Opponent",
 "kit":"Home",
 "opp_bg":"#ef0107",
@@ -5434,6 +5516,7 @@
 "team_font":"#132257"
 },
 "2026-12-12":{},
+"2026-12-14":{},
 "2026-12-19":{},
 "2026-12-26":{
 "kit":"Home",
@@ -5456,11 +5539,6 @@
 "team_font":"#132257"
 },
 "2027-01-23":{},
-"2027-01-30":{
-"kit":"Home",
-"team_bg":"#ffffff",
-"team_font":"#132257"
-},
 "2027-02-06":{},
 "2027-02-10":{
 "footer":"Midweek",
