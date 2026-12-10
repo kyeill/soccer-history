@@ -32,7 +32,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # the stamp lives in the repo, so a shallow checkout is enough to read it
+      # -- but it must be of main's LIVE tip, not the commit this run was
+      # handed. A run started from the Run workflow button is pinned to
+      # whatever main's tip was when the button was pressed, so pressing it
+      # while a scheduled build is publishing would build the site from
+      # before that build (games-history, 2026-12-10).
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Is today's build still to come?
         id: clock
@@ -103,20 +110,64 @@ jobs:
         run: |
           git config user.name "soccer-history bot"
           git config user.email "actions@github.com"
+
+          # IT STANDS ON WHAT MAIN HOLDS NOW AND THEN COMMITS (his call
+          # 2026-12-10: "I just don't want failure notifications if nothing
+          # actually failed"). It used to commit first and then run
+          # `git pull --rebase`, which asks git to reconcile two builds of
+          # docs/app.js, docs/index.html and docs/sw.js -- files that carry
+          # the build stamp, so two builds minutes apart ALWAYS differ on the
+          # same line and no merge can pick a side. games-history had exactly
+          # that on 10 December: a build that had worked perfectly reported
+          # failure because a scheduled run had published underneath it.
+          #
+          # Resetting onto the published tree instead makes this run's files
+          # simply the next commit: there is nothing to merge, so there is
+          # nothing to fail. The reset is a MIXED one on purpose -- it moves
+          # the index to what main holds while leaving the built files in the
+          # working tree, so staging puts this build on top of main rather
+          # than on top of a stale tree, and files this build never writes
+          # keep main's version instead of being quietly reverted.
+          # WHICH FILES DID THIS BUILD ACTUALLY WRITE? Read that off the
+          # checkout before moving anywhere, so the commit below can stage
+          # exactly those and leave every other file at whatever main
+          # holds. A blanket `git add docs data sheet` after the reset would
+          # stage this run's older copy of every file it does NOT write --
+          # anything put there from the page or by hand -- and quietly
+          # revert it.
           git add docs data sheet || true
-          if git diff --cached --quiet; then
+          mine=$(git diff --cached --name-only)
+          if [ -z "$mine" ]; then
             echo "nothing changed"
             exit 0
           fi
-          git commit -m "Daily build $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
-          git pull --rebase --autostash origin main
-          git push origin HEAD:main
+
+          for try in 1 2 3; do
+            git fetch origin main
+            git reset -q FETCH_HEAD
+            echo "$mine" | tr '\n' '\0' | xargs -0 -r git add -A -- || true
+            if git diff --cached --quiet; then
+              echo "another run published the same thing -- nothing to do"
+              exit 0
+            fi
+            git commit -m "Daily build $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main moved while this ran -- putting the build on top of it"
+          done
+          echo "pushed under three times -- giving up"
+          exit 1
 
       # ALWAYS save, even if the harvest died partway: a cold run that fails on
       # one bad ESPN answer must not throw away the hundreds of files it did
       # fetch.
+      # A hiccup in GitHub's cache service is not a failed build either: the
+      # site has already been published by the time this runs, and a lost
+      # cache costs the next run a longer harvest and nothing else.
       - name: Save the ESPN cache
         if: always() && steps.clock.outputs.go == 'yes'
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: cache
