@@ -45752,8 +45752,8 @@
 "15:00",
 "Fulham",
 "Brentford",
-null,
-null
+0,
+2
 ],
 [
 15,
@@ -45761,8 +45761,8 @@ null
 "15:00",
 "Ipswich Town",
 "Newcastle United",
-null,
-null
+0,
+3
 ],
 [
 15,
@@ -45770,8 +45770,8 @@ null
 "15:00",
 "Liverpool",
 "Leeds United",
-null,
-null
+0,
+0
 ],
 [
 15,
@@ -45779,8 +45779,8 @@ null
 "17:30",
 "Manchester City",
 "Chelsea",
-null,
-null
+3,
+3
 ],
 [
 15,
