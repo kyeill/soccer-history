@@ -261,6 +261,33 @@ date the LIVE read returns wins, and a date only the cache has stands in. So
 he can work with the old seasons folded and the current one open, and the
 daily build still picks up what he fills in.
 
+
+## A row he re-dates still finds its match (2026-12-07)
+
+The date is how a Sheet row finds its card, and in a season still being
+scheduled the date MOVES. Six of his 2026-27 rows had drifted by 2026-12-07,
+four carrying colours he had just written (the Arsenal derby among them).
+Nothing said so; the cards simply read plain.
+
+So `apply_marks` places a row by date first, then, for anything the date
+cannot place, by Year + Opponent + Comp (`sheet_key`), which his Sheet spells
+out and a kickoff move does not touch. The sheet-cache remembers those names
+too, so a collapsed row can still be found by name. Whatever neither pass
+places is printed by the build.
+
+Two follow-on traps, both handled in `harvest.py`:
+
+- **A re-dated row leaves its old copy in the cache**, because the cache never
+  forgets. Where the same Year|Opponent|Comp already reached a card, the
+  leftover is counted, not warned about, or every date he corrects would nag
+  for ever.
+- **Two rows on one date.** He corrected three rows and typed the year as 26,
+  landing them on three 2025-26 matches. The row written last used to win the
+  date outright, which took West Ham's colours off one card and Burnley's off
+  another. Now the FIRST row keeps the date and the rest go to the name pass.
+  They are held outside the cache: a doubled date is a mistake to correct, not
+  state to remember.
+
   an edit needs the row OPEN THROUGH A BUILD, not merely while he types
   a new row in an open group is live from the first build that sees it
   a collapsed row keeps whatever it last said
