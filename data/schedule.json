@@ -46558,10 +46558,19 @@ null
 ],
 [
 24,
+"2027-02-05",
+"20:00",
+"Leeds United",
+"Bournemouth",
+null,
+null
+],
+[
+24,
 "2027-02-06",
-"15:00",
-"Arsenal",
-"Liverpool",
+"12:30",
+"Ipswich Town",
+"Tottenham Hotspur",
 null,
 null
 ],
@@ -46587,8 +46596,8 @@ null
 24,
 "2027-02-06",
 "15:00",
-"Everton",
-"Newcastle United",
+"Nottingham Forest",
+"Brentford",
 null,
 null
 ],
@@ -46596,33 +46605,15 @@ null
 24,
 "2027-02-06",
 "15:00",
-"Fulham",
-"Manchester City",
+"Sunderland",
+"Aston Villa",
 null,
 null
 ],
 [
 24,
 "2027-02-06",
-"15:00",
-"Ipswich Town",
-"Tottenham Hotspur",
-null,
-null
-],
-[
-24,
-"2027-02-06",
-"15:00",
-"Leeds United",
-"Bournemouth",
-null,
-null
-],
-[
-24,
-"2027-02-06",
-"15:00",
+"17:30",
 "Manchester United",
 "Chelsea",
 null,
@@ -46630,26 +46621,35 @@ null
 ],
 [
 24,
-"2027-02-06",
-"15:00",
-"Nottingham Forest",
-"Brentford",
+"2027-02-07",
+"14:00",
+"Everton",
+"Newcastle United",
 null,
 null
 ],
 [
 24,
-"2027-02-06",
-"15:00",
-"Sunderland",
-"Aston Villa",
+"2027-02-07",
+"14:00",
+"Fulham",
+"Manchester City",
+null,
+null
+],
+[
+24,
+"2027-02-07",
+"16:30",
+"Arsenal",
+"Liverpool",
 null,
 null
 ],
 [
 25,
-"2027-02-10",
-"20:00",
+"2027-02-09",
+"19:30",
 "Aston Villa",
 "Bournemouth",
 null,
@@ -46657,17 +46657,8 @@ null
 ],
 [
 25,
-"2027-02-10",
-"20:00",
-"Coventry City",
-"Liverpool",
-null,
-null
-],
-[
-25,
-"2027-02-10",
-"20:00",
+"2027-02-09",
+"19:30",
 "Crystal Palace",
 "Brentford",
 null,
@@ -46675,26 +46666,8 @@ null
 ],
 [
 25,
-"2027-02-10",
-"20:00",
-"Everton",
-"Leeds United",
-null,
-null
-],
-[
-25,
-"2027-02-10",
-"20:00",
-"Fulham",
-"Nottingham Forest",
-null,
-null
-],
-[
-25,
-"2027-02-10",
-"20:00",
+"2027-02-09",
+"19:30",
 "Hull City",
 "Sunderland",
 null,
@@ -46702,17 +46675,8 @@ null
 ],
 [
 25,
-"2027-02-10",
-"20:00",
-"Ipswich Town",
-"Arsenal",
-null,
-null
-],
-[
-25,
-"2027-02-10",
-"20:00",
+"2027-02-09",
+"20:15",
 "Manchester United",
 "Brighton & Hove Albion",
 null,
@@ -46721,7 +46685,34 @@ null
 [
 25,
 "2027-02-10",
-"20:00",
+"19:30",
+"Coventry City",
+"Liverpool",
+null,
+null
+],
+[
+25,
+"2027-02-10",
+"19:30",
+"Everton",
+"Leeds United",
+null,
+null
+],
+[
+25,
+"2027-02-10",
+"19:30",
+"Fulham",
+"Nottingham Forest",
+null,
+null
+],
+[
+25,
+"2027-02-10",
+"19:30",
 "Newcastle United",
 "Chelsea",
 null,
@@ -46730,16 +46721,25 @@ null
 [
 25,
 "2027-02-10",
-"20:00",
+"20:15",
 "Tottenham Hotspur",
 "Manchester City",
 null,
 null
 ],
 [
+25,
+"2027-02-11",
+"20:00",
+"Ipswich Town",
+"Arsenal",
+null,
+null
+],
+[
 26,
 "2027-02-20",
-"15:00",
+"12:30",
 "Arsenal",
 "Fulham",
 null,
@@ -46767,15 +46767,6 @@ null
 26,
 "2027-02-20",
 "15:00",
-"Brighton & Hove Albion",
-"Tottenham Hotspur",
-null,
-null
-],
-[
-26,
-"2027-02-20",
-"15:00",
 "Chelsea",
 "Ipswich Town",
 null,
@@ -46794,15 +46785,15 @@ null
 26,
 "2027-02-20",
 "15:00",
-"Liverpool",
-"Hull City",
+"Sunderland",
+"Everton",
 null,
 null
 ],
 [
 26,
 "2027-02-20",
-"15:00",
+"17:30",
 "Manchester City",
 "Newcastle United",
 null,
@@ -46810,8 +46801,17 @@ null
 ],
 [
 26,
-"2027-02-20",
-"15:00",
+"2027-02-21",
+"14:00",
+"Liverpool",
+"Hull City",
+null,
+null
+],
+[
+26,
+"2027-02-21",
+"16:30",
 "Nottingham Forest",
 "Manchester United",
 null,
@@ -46819,19 +46819,28 @@ null
 ],
 [
 26,
-"2027-02-20",
-"15:00",
-"Sunderland",
-"Everton",
+"2027-02-22",
+"20:00",
+"Brighton & Hove Albion",
+"Tottenham Hotspur",
+null,
+null
+],
+[
+27,
+"2027-02-26",
+"20:00",
+"Fulham",
+"Leeds United",
 null,
 null
 ],
 [
 27,
 "2027-02-27",
-"15:00",
-"Aston Villa",
-"Chelsea",
+"12:30",
+"Hull City",
+"Manchester City",
 null,
 null
 ],
@@ -46866,35 +46875,8 @@ null
 27,
 "2027-02-27",
 "15:00",
-"Fulham",
-"Leeds United",
-null,
-null
-],
-[
-27,
-"2027-02-27",
-"15:00",
-"Hull City",
-"Manchester City",
-null,
-null
-],
-[
-27,
-"2027-02-27",
-"15:00",
 "Ipswich Town",
 "Brighton & Hove Albion",
-null,
-null
-],
-[
-27,
-"2027-02-27",
-"15:00",
-"Manchester United",
-"Arsenal",
 null,
 null
 ],
@@ -46910,9 +46892,27 @@ null
 [
 27,
 "2027-02-27",
-"15:00",
+"17:30",
 "Tottenham Hotspur",
 "Liverpool",
+null,
+null
+],
+[
+27,
+"2027-02-28",
+"14:00",
+"Aston Villa",
+"Chelsea",
+null,
+null
+],
+[
+27,
+"2027-02-28",
+"16:30",
+"Manchester United",
+"Arsenal",
 null,
 null
 ],

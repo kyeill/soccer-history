@@ -1,6 +1,7 @@
 {
 "_note":"Last good read of his sheet, row by row. A row the live read does not return -- collapsed in the browser, or a tab that failed -- stands in from here. Rewrite with: python harvest.py --resnap",
 "keys":{
+"2022-02-27":"2026-27|liverpool|premier league mw 27",
 "2025-08-13":"2025-26|paris saint-germain|super cup",
 "2025-08-16":"2025-26|burnley|premier league mw 1",
 "2025-08-23":"2025-26|manchester city|premier league mw 2",
@@ -76,7 +77,13 @@
 "2026-12-29":"2026-27|brighton & hove albion|premier league mw 18",
 "2027-01-03":"2026-27|manchester city|premier league mw 19",
 "2027-01-06":"2026-27|fulham|premier league mw 20",
-"2027-01-10":"2026-27|mansfield town|fa cup third round"
+"2027-01-10":"2026-27|mansfield town|fa cup third round",
+"2027-01-17":"2026-27|leeds united|premier league mw 21",
+"2027-01-24":"2026-27|crystal palace|premier league mw 22",
+"2027-01-31":"2026-27|sunderland|premier league mw 23",
+"2027-02-06":"2026-27|ipswich town|premier league mw 24",
+"2027-02-10":"2026-27|manchester city|premier league mw 25",
+"2027-02-22":"2026-27|brighton & hove albion|premier league mw 26"
 },
 "rows":{
 "2013-08-18":{
@@ -3715,6 +3722,11 @@
 "team_bg":"#8000ff",
 "team_font":"#e5fcbb"
 },
+"2022-02-27":{
+"kit":"Home",
+"team_bg":"#ffffff",
+"team_font":"#132257"
+},
 "2022-03-01":{
 "kit":"Home",
 "opp_bg":"#e11b22",
@@ -5553,7 +5565,18 @@
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
+"2027-01-17":{
+"kit":"Home",
+"team_bg":"#ffffff",
+"team_font":"#132257"
+},
 "2027-01-23":{},
+"2027-01-24":{},
+"2027-01-31":{
+"kit":"Home",
+"team_bg":"#ffffff",
+"team_font":"#132257"
+},
 "2027-02-06":{},
 "2027-02-10":{
 "footer":"Midweek",
@@ -5562,6 +5585,7 @@
 "team_font":"#132257"
 },
 "2027-02-20":{},
+"2027-02-22":{},
 "2027-02-27":{
 "kit":"Home",
 "team_bg":"#ffffff",
