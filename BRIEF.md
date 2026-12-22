@@ -152,6 +152,8 @@ Traps already paid for (see memory `reference_espn_api_sept_2026.md`):
 - **`output/` must not go stale:** if the cloud build has run since your last
   local harvest, re-harvest before building, or you will overwrite fresh live
   data with old data (this happened on 2026-09-21).
+- cron-job.org starts the build at 6:05am and 6:05pm Eastern (Kyle's own jobs,
+  "Soccer History" and "Soccer History PM"). GitHub's crons are the backup.
 - The daily build: two UTC crons and a guard that only proceeds at 6am New
   York time (copy `games-history/.github/workflows/daily.yml`). Commit the
   caches it needs.
