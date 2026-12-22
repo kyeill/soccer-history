@@ -5525,7 +5525,13 @@
 "team_bg":"#a897e7",
 "team_font":"#31265c"
 },
-"2026-12-19":{},
+"2026-12-19":{
+"kit":"Home",
+"opp_bg":"#c8102e",
+"opp_font":"#ffffff",
+"team_bg":"#ffffff",
+"team_font":"#132257"
+},
 "2026-12-26":{
 "kit":"Home",
 "team_bg":"#ffffff",
