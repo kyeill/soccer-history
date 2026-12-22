@@ -419,3 +419,11 @@ NOT TOUCHED, deliberately: the long comments. They carry the WHY -- which of
 his calls, on what date, and what went wrong before -- and that is the part
 that cannot be recovered from the code. Length is not bloat when it is the
 only record of a decision.
+
+## Open: three January dates in his Sheet have the wrong year (2026-12-22)
+
+In the Tottenham tab, Leeds, Crystal Palace and Sunderland (MW 21-23) are
+dated 1/17/26, 1/24/26 and 1/31/26; they should be /27. The name fallback
+places them, so no card is wrong, but each build warns that two dates are
+claimed twice and that 2027-01-16 reaches no match. That last one is an old
+cached copy of the Leeds row. The fix is his, in the Sheet.
