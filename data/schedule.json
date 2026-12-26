@@ -45932,8 +45932,8 @@
 "12:30",
 "Aston Villa",
 "Leeds United",
-null,
-null
+2,
+0
 ],
 [
 17,
@@ -45941,8 +45941,8 @@ null
 "15:00",
 "Everton",
 "Sunderland",
-null,
-null
+0,
+2
 ],
 [
 17,
@@ -45950,8 +45950,8 @@ null
 "15:00",
 "Fulham",
 "Brighton & Hove Albion",
-null,
-null
+0,
+4
 ],
 [
 17,
@@ -45959,8 +45959,8 @@ null
 "15:00",
 "Ipswich Town",
 "Brentford",
-null,
-null
+0,
+0
 ],
 [
 17,
@@ -45968,8 +45968,8 @@ null
 "15:00",
 "Tottenham Hotspur",
 "Bournemouth",
-null,
-null
+1,
+0
 ],
 [
 17,
@@ -45977,8 +45977,8 @@ null
 "17:30",
 "Hull City",
 "Liverpool",
-null,
-null
+1,
+1
 ],
 [
 17,
@@ -45986,8 +45986,8 @@ null
 "20:00",
 "Newcastle United",
 "Manchester City",
-null,
-null
+1,
+2
 ],
 [
 17,
