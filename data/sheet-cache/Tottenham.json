@@ -5546,6 +5546,8 @@
 },
 "2026-12-26":{
 "kit":"Home",
+"opp_bg":"#da291c",
+"opp_font":"#000000",
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
