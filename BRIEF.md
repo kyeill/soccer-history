@@ -533,7 +533,7 @@ in his order, with a bar between the two sorts of answer:
   Top Six      both clubs in the big six -- 196, and a fixture yet to be
                played counts, since it is a top-six tie either way
   Upsets       one of them beaten or held by anybody outside it -- 106.
-               Tottenham is left out, as they are left out of the orange.
+               Tottenham is left out, as they are left out of the yellow.
   ------
   NBC Saturday  296
   Sky Sunday    359
@@ -633,9 +633,9 @@ Fulham's black still reads. A Tottenham mark outranks it: Spurs are marked
 last and overwrite.
 
 THE SCORES TAKE THE CFB RANKING COLOURS (his call 2026-10-09), the ones
-games-history uses: TWO OF THE TOP SIX meeting reads light blue (#8fb0d8),
-and one of them BEATEN OR HELD by anyone else reads the upset orange
-(#e0834f). Tottenham is left out of the orange -- their own marks say it
+games-history uses: TWO OF THE TOP SIX meeting reads light blue (#6ab4e3),
+and one of them BEATEN OR HELD by anyone else reads the upset yellow
+(#f8ee58; orange until 2026-12-29). Tottenham is left out of the yellow -- their own marks say it
 already. Both scores on the card change, never one.
 TOTTENHAM here means the whole BIG SIX, Spurs included, not the TOP_SIX
 constant that leaves them out.
@@ -644,7 +644,7 @@ THE WEIGHT SAYS IT TOO (his call 2026-10-09):
 
   A BAD NIGHT FOR TOTTENHAM -- a loss, or a draw with anyone outside the top
   six, the same cards that take the dashed grey border -- greys BOTH scores
-  and takes their weight off. It outranks the blue and the orange, so its
+  and takes their weight off. It outranks the blue and the yellow, so its
   rule is written last. 50 cards.
 
   A GOOD NIGHT FOR ARSENAL OR CHELSEA -- a win of theirs, or a draw with the

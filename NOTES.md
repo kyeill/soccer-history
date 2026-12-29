@@ -17,12 +17,29 @@ every day at 6am Eastern.
 | `windows.py` | the two Premier League TV windows |
 | `tv.py` | US networks for Premier League matches |
 | `site.py` | builds `docs/` (CSS, HTML shell, icons, service worker) |
+| `art/` | the app icon: `icon.svg` and the PNGs `site.py` copies into `docs/` |
 | `app.js` | the whole page |
 | `sheet_csv.py` | writes `sheet/*.csv`, the files he imports as Sheet tabs |
 
 `data/` is committed and holds what is slow to rebuild and never changes: goal
 lists, opponent finishes, team details, the USMNT chain, TV listings.
 `cache/` is raw ESPN answers and is NOT committed (Actions caches it).
+
+## The look (his calls, 2026-12-29)
+
+His Deep Winter palette, the Charcoal theme, the same as games-history:
+`#121414` page, `#1c1f20` cards, light blue `#6ab4e3`, and yellow `#f8ee58` for
+the selected tab and upsets. Google Sans, with Roboto Slab for the title. Its
+digits run wider than Source Sans 3's did and its default 1 is narrow (hence
+`tabular-nums` on `body`), so the sizes in `site.CSS` are smaller
+than they look; check 375, 412 and 1280px before raising one.
+
+The icon is a rewind arrow around a soccer ball (his pick of two, a pair with
+games-history's football). To keep it adaptive on Android, the manifest lists
+`any` and `maskable` as separate entries and the browser tab uses its own
+`favicon-32.png`. Files shown uncropped have rounded corners (no pointy squares);
+`maskable-*` and `icon-180` stay full squares for the phone to crop. A new
+drawing means exporting all six PNGs again.
 
 ## Traps already paid for
 

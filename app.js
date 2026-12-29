@@ -2,7 +2,7 @@
    __BUILD__. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
 const BUILD = "__BUILD__";
-const CARD = [0x1e, 0x1e, 0x23];
+const CARD = [0x1c, 0x1f, 0x20];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
 // Arsenal, Chelsea, Liverpool, Man City, Man United (his order 2026-10-02)

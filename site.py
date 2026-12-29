@@ -6,9 +6,7 @@ it shares -- copied, not imported: the two apps share nothing at runtime.
 import json
 import os
 import shutil
-import struct
 import time
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "output")
@@ -16,30 +14,33 @@ SITE = os.path.join(HERE, "docs")
 
 CSS = """
 :root{
-  --bg:#16161a; --card:#1e1e23; --ink:#ececea; --muted:#9a9a95;
-  --line:#2b2b31; --rank:#8fb0d8; --accent:#e0834f;
+  --slab:"Roboto Slab",Rockwell,Georgia,serif;
+  --bg:#121414; --card:#1c1f20; --ink:#fffff7; --muted:#a3a9ab;
+  --line:#343839; --rank:#6ab4e3; --accent:#f8ee58;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  font-family:"Google Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:14.2px;line-height:1.53;
+  /* its default 1 is far narrower than its 0, so every figure is fixed-width */
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
   overscroll-behavior-y:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 14px 90px}
 header{display:flex;align-items:baseline;gap:9px;padding:18px 0 10px}
-h1{font-size:22px;margin:0;letter-spacing:-.2px;font-weight:700;line-height:1.2}
-.count{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;
+h1{font-family:var(--slab);font-size:20.8px;margin:0;letter-spacing:-.2px;font-weight:700;line-height:1.2}
+.count{color:var(--muted);font-size:12.8px;font-variant-numeric:tabular-nums;
   line-height:1.2}
 .spacer{flex:1}
 .iconbtn{background:none;border:1px solid var(--line);color:var(--muted);
-  border-radius:7px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer}
-.iconbtn:hover{color:var(--ink);border-color:#3b3b43}
+  border-radius:7px;padding:4px 9px;font:inherit;font-size:12.3px;cursor:pointer}
+.iconbtn:hover{color:var(--ink);border-color:#4a5052}
 .iconbtn:focus-visible{outline:2px solid var(--rank);outline-offset:2px}
 
 nav{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:2px;
   border-bottom:1px solid var(--line);margin-bottom:10px}
 nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;
-  color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;
+  color:var(--muted);font:inherit;font-size:13.7px;font-weight:600;
   padding:9px 4px;cursor:pointer}
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 
@@ -47,8 +48,8 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 .viewbar{display:inline-flex;gap:0;margin:0 0 12px;border:1px solid var(--line);
   border-radius:8px;overflow:hidden;background:var(--card)}
 .viewbar button{background:none;border:0;color:var(--muted);font:inherit;
-  font-size:13.5px;font-weight:600;padding:6px 16px;cursor:pointer;white-space:nowrap}
-.viewbar button[aria-selected="true"]{background:#2e3a48;color:#cfe0f2}
+  font-size:12.8px;font-weight:600;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.viewbar button[aria-selected="true"]{background:#244798;color:#fffff7}
 
 /* A TWO-TEAM CARD (TV Windows, Rivals): away line over home line, the
    winner's line washed in its own colour */
@@ -57,8 +58,8 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
   margin-left:-7px;border-radius:5px}
 .row.two .tl2.won{background:var(--winwash)}
 .row.two .tl2.won .nm{font-weight:600}
-.row.two .tl2:not(.won) .nm{color:#a5a5a0}
-.row.two .sc{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;
+.row.two .tl2:not(.won) .nm{color:#a9afb0}
+.row.two .sc{font-size:13.7px;font-variant-numeric:tabular-nums;font-weight:600;
   min-width:18px;text-align:right}
 /* the two-team header is a row of fields: it breaks between them, never
    inside a channel's name (410px, 2026-10-02) */
@@ -80,12 +81,12 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 .row.two .sc.u{text-decoration:underline;text-underline-offset:3px}
 /* HIS RANKING COLOURS, the ones the CFB cards wear (his call 2026-10-09):
    two of the top six meeting reads light blue, one of them beaten or held by
-   anyone else reads the upset orange */
-.row.two.scbig .sc{color:#8fb0d8}
-.row.two.scup .sc{color:#e0834f}
+   anyone else reads the upset yellow */
+.row.two.scbig .sc{color:var(--rank)}
+.row.two.scup .sc{color:var(--accent)}
 /* A GOOD NIGHT FOR ARSENAL OR CHELSEA takes the weight off BOTH scores (his
    call 2026-10-09), where before only their own lost it; A BAD ONE FOR
-   TOTTENHAM greys both, which outranks the blue and the orange -- hence last */
+   TOTTENHAM greys both, which outranks the blue and the yellow -- hence last */
 .row.two.scsoft .sc{font-weight:400}
 .row.two.scgrey .sc{color:var(--muted);font-weight:400}
 /* THE DATE SITS AT THE FAR RIGHT of a windows header (his call 2026-10-09),
@@ -94,16 +95,16 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .f{border:1px solid var(--line);background:var(--card);color:var(--muted);
-  border-radius:999px;padding:3px 11px;font:inherit;font-size:13px;
+  border-radius:999px;padding:3px 11px;font:inherit;font-size:12.3px;
   cursor:pointer;white-space:nowrap}
-.f[aria-pressed="true"]{background:#2e3a48;border-color:#3f5064;color:#cfe0f2}
+.f[aria-pressed="true"]{background:#244798;border-color:#244798;color:#fffff7}
 .f:focus-visible{outline:2px solid var(--rank);outline-offset:2px}
 .fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fsel{background:var(--card);border:1px solid var(--line);color:var(--ink);
-  border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;
+  border-radius:999px;padding:5px 10px;font:inherit;font-size:12.3px;
   max-width:210px;cursor:pointer}
 .fsel:focus-visible{outline:2px solid var(--rank);outline-offset:2px}
-.flabel{font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+.flabel{font-size:10.4px;text-transform:uppercase;letter-spacing:.07em;
   color:var(--muted);font-weight:700;margin-right:2px}
 .flabel:empty{margin-right:0}
 
@@ -132,7 +133,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
   box-shadow:0 0 0 1px var(--celebring,#ffcb0544)}
 .row.predash{border-style:dashed;box-shadow:none}
 .sport{grid-area:sport;display:flex;flex-wrap:wrap;row-gap:2px;align-items:baseline;
-  gap:10px;font-size:13px;font-weight:400;letter-spacing:.05em;
+  gap:10px;font-size:12.3px;font-weight:400;letter-spacing:0;
   text-transform:uppercase;color:var(--muted);margin-bottom:5px}
 .hdate{font-variant-numeric:tabular-nums}
 .teams{grid-area:teams;display:flex;flex-direction:column;gap:3px}
@@ -147,12 +148,12 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
   padding:0 6px 0 7px;margin-left:-7px;border-radius:5px}
 .mstripe .crest{align-self:center}
 .tl.won .mstripe{background:var(--winwash)}
-.nm{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm{font-size:14.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* THE COLOUR BAR, THE BOLD AND THE STRIKE ARE THREE SEPARATE MARKS (his leg
    rules 2026-10-06): a tie can be won on a night that was drawn, and lost on
    a night that was won, so each card sets them for itself. */
 .tl.bold .nm{font-weight:600}
-.tl:not(.won) .nm{color:#a5a5a0}
+.tl:not(.won) .nm{color:#a9afb0}
 .nm.mnm{display:flex;align-items:baseline;min-width:0}
 .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* a loss strikes the opponent through, as a Michigan loss does -- unless the
@@ -160,7 +161,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 .tl.struck .mn{text-decoration:line-through;text-decoration-thickness:1.5px}
 /* the holder's caret sits against the name, not spaced off it (2026-10-09) */
 .mfin.tight{margin-left:0}
-.mfin{flex:none;margin-left:6px;font-size:12px;font-weight:400;
+.mfin{flex:none;margin-left:6px;font-size:11.3px;font-weight:400;
   color:var(--muted);font-style:normal}
 /* the league-phase position in front of the name */
 .rkin{color:var(--rank);font-weight:600;font-variant-numeric:tabular-nums}
@@ -170,7 +171,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 .row.dimmed .rkin{color:var(--muted)}
 .sc.mbox{display:inline-flex;align-items:center;justify-content:center;
   box-sizing:border-box;height:26px;padding:0 8px;border-radius:4px;
-  font-size:14.5px;font-weight:400;font-variant-numeric:tabular-nums;
+  font-size:13.3px;font-weight:400;font-variant-numeric:tabular-nums;
   white-space:nowrap;min-width:calc(5.4ch + 16px)}
 .sc.mbox.u{text-decoration:underline;text-underline-offset:3px}
 .sc.mbox.l{font-style:italic}
@@ -194,19 +195,19 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 /* HE WAS THERE: a star under the crest, grey on a loss */
 .tags.mdets{position:relative}
 .mstar{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px;
-  text-align:center;color:#f2f2f0;font-weight:700;font-size:16px;line-height:1}
+  text-align:center;color:#f2f2f0;font-weight:700;font-size:15.1px;line-height:1}
 .row.dimmed .mstar{color:#8a8a92}
 /* A HOME MATCH PLAYED SOMEWHERE ELSE: a dagger in the bottom-left corner,
    in the same gutter the star uses. On the few cards that would carry both,
    the star takes the top and the dagger keeps the bottom. */
 .mwem{position:absolute;left:0;bottom:0;width:22px;text-align:center;
-  color:#c9c9c4;font-size:15px;line-height:1}
+  color:#c9c9c4;font-size:14.2px;line-height:1}
 .row.dimmed .mwem{color:#8a8a92}
 .tags.mdets.both .mstar{top:0;transform:none}
 /* TWO GREY LINES (his call 2026-10-02): a European night's day/date/network
    sits above whatever else the card has to say */
 .tags.mdets{grid-area:tags;display:flex;flex-direction:column;
-  align-items:flex-start;row-gap:2px;font-size:13px;
+  align-items:flex-start;row-gap:2px;font-size:12.3px;
   letter-spacing:.05em;color:var(--muted);margin-top:5px}
 .tags.mdets:empty{display:none}
 .mdl{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0;
@@ -223,8 +224,8 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 .row.tvdown .htv{display:none}
 .hdow{text-transform:uppercase}
 
-.empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:14.5px}
-@media (max-width:560px){h1{font-size:20px}}
+.empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:13.7px}
+@media (max-width:560px){h1{font-size:18.9px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 """
 
@@ -251,12 +252,15 @@ BODY = """
 MANIFEST = {
     "name": "Soccer History", "short_name": "Soccer",
     "start_url": ".", "scope": ".", "display": "standalone",
-    "background_color": "#16161a", "theme_color": "#16161a",
+    "background_color": "#121414", "theme_color": "#121414",
+    # One entry per purpose, and different files: "any" is shown as it is, so it
+    # has rounded corners (his call: no pointy squares), while "maskable" fills
+    # the square for Android to crop to the launcher's own shape.
     "icons": [
-        {"src": "icon-192.png", "sizes": "192x192", "type": "image/png",
-         "purpose": "any maskable"},
-        {"src": "icon-512.png", "sizes": "512x512", "type": "image/png",
-         "purpose": "any maskable"},
+        {"src": "%s-%d.png" % (stem, n), "sizes": "%dx%d" % (n, n),
+         "type": "image/png", "purpose": purpose}
+        for n in (192, 512)
+        for stem, purpose in (("icon", "any"), ("maskable", "maskable"))
     ],
 }
 
@@ -287,35 +291,8 @@ self.addEventListener("fetch",e=>{
 """
 
 
-def png(size):
-    """The app icon: a card with one winning line, washed Spurs navy on white.
-    Full bleed, every mark inside the maskable safe circle (radius 0.4)."""
-    bg, card = (0x16, 0x16, 0x1A), (0x1E, 0x1E, 0x23)
-    white, navy = (0xF2, 0xF2, 0xF0), (0x13, 0x22, 0x57)
-    rows = []
-    for y in range(size):
-        row = bytearray([0])
-        for x in range(size):
-            u, v = x / size, y / size
-            if 0.20 <= u < 0.80 and 0.30 <= v < 0.70:
-                if 0.24 <= u < 0.58 and 0.42 <= v < 0.58:
-                    c = white                      # the stripe
-                elif 0.61 <= u < 0.76 and 0.42 <= v < 0.58:
-                    c = navy                       # the score box
-                else:
-                    c = card
-            else:
-                c = bg
-            row += bytes(c)
-        rows.append(bytes(row))
-    raw = zlib.compress(b"".join(rows), 9)
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data +
-                struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-    return (b"\x89PNG\r\n\x1a\n" +
-            chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) +
-            chunk(b"IDAT", raw) + chunk(b"IEND", b""))
+ICON_FILES = ("favicon-32.png", "icon-180.png", "icon-192.png", "icon-512.png",
+              "maskable-192.png", "maskable-512.png")
 
 
 def build():
@@ -328,14 +305,18 @@ def build():
             "<meta name=\"viewport\" content=\"width=device-width,"
             "initial-scale=1,viewport-fit=cover\">\n"
             "<title>Soccer History</title>\n"
-            "<meta name=\"theme-color\" content=\"#16161a\">\n"
+            "<meta name=\"theme-color\" content=\"#121414\">\n"
             "<link rel=\"manifest\" href=\"manifest.webmanifest\">\n"
-            "<link rel=\"icon\" href=\"icon-192.png\">\n"
+            # ...and its own file, never one the manifest names: sharing one is
+            # what stopped Android shaping the Sports Daily icon
+            "<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" "
+            "href=\"favicon-32.png\">\n"
             "<link rel=\"apple-touch-icon\" href=\"icon-180.png\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n"
             "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n"
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/"
-            "css2?family=Source+Sans+3:wght@400;600;700&display=swap\">\n"
+            "css2?family=Google+Sans:wght@400;500;600;700"
+            "&family=Roboto+Slab:wght@700&display=swap\">\n"
             "<style>%s</style>\n</head>\n<body>%s\n"
             "<script src=\"app.js?v=%s\"></script>\n</body>\n</html>\n"
             % (CSS, BODY, stamp))
@@ -345,8 +326,10 @@ def build():
     json.dump(MANIFEST, open(os.path.join(SITE, "manifest.webmanifest"), "w",
                              encoding="utf-8"), indent=1)
     shutil.copyfile(os.path.join(OUT, "games.json"), os.path.join(SITE, "games.json"))
-    for size in (180, 192, 512):
-        open(os.path.join(SITE, "icon-%d.png" % size), "wb").write(png(size))
+    # drawn once and committed: neither the build nor his machine has an image
+    # library. art/icon.svg is the drawing the PNGs were made from
+    for name in ICON_FILES:
+        shutil.copyfile(os.path.join(HERE, "art", name), os.path.join(SITE, name))
     total = sum(os.path.getsize(os.path.join(SITE, f)) for f in os.listdir(SITE))
     print("docs/  %d matches, %.0f KB total, build %s"
           % (len(data["matches"]), total / 1024, stamp))
