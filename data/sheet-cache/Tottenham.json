@@ -5554,6 +5554,8 @@
 "2026-12-29":{
 "footer":"Festive Fixtures",
 "kit":"Home",
+"opp_bg":"#0057b8",
+"opp_font":"#ffffff",
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
