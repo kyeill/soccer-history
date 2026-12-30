@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261230-004952. Modelled on games-history's Michigan view (michCard): one card
+   20261230-005444. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261230-004952";
+const BUILD = "20261230-005444";
 const CARD = [0x1c, 0x1f, 0x20];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
@@ -104,15 +104,13 @@ const COMP_COLOUR = { UCL: "#5b9bea", UEL: "#f68e1f", UECL: "#2fc27a", USC: "#dc
 // clubs against non-league ones and read plain grey. Europe wears its colour
 // throughout, and the Super Cup has a gold of its own.
 const WEMBLEY = ["FAC", "LC"];
-/* A TV WINDOW STANDS OUT on his own cards (his colours, 2026-10-08), out of
-   the Premier League's own palette: its cyan for Sky, its purple for NBC.
-   THE PURPLE IS LIFTED. #37003c is a background in that palette, not ink: at
-   13px on this card it sits at 1.0:1, the same luminance as the card itself,
-   and cannot be seen at all. #c08cff is the same hue where it can be read. */
-// THE TWO ARE EVENED (his call 2026-10-08): the league's cyan dropped from
-// #14dcff to #00b4d8 so both windows read at 6.7:1, the weight the rest of
-// the palette sits at, instead of the cyan shouting over the purple at 10.
-const WINDOW_COLOUR = { "NBC Saturday": "#c08cff", "Sky Sunday": "#00b4d8" };
+/* A TV WINDOW STANDS OUT on his own cards (his colours, 2026-10-08): the
+   Premier League's own cyan for Sky, dropped from #14dcff to #00b4d8 so it
+   reads at 6.7:1, the weight the rest of the palette sits at.
+   NBC IS GOLD (his call 2026-12-30; a lifted purple, #c08cff, until then) and
+   yellower than the Europa League's orange. It stops short of the upset
+   yellow, #f8ee58, which can sit on the same card. */
+const WINDOW_COLOUR = { "NBC Saturday": "#e6b800", "Sky Sunday": "#00b4d8" };
 function headColour(m) {
   const win = windowOf(m);
   if (win) return WINDOW_COLOUR[win] || null;
@@ -416,7 +414,7 @@ function holMark(h) {
 }
 function windowOf(m) {
   if (m.comp !== "PL") return null;
-  // A WINDOWS CARD KNOWS ITS OWN WINDOW, so it wears the purple and the blue
+  // A WINDOWS CARD KNOWS ITS OWN WINDOW, so it wears the gold and the blue
   // his own tab does (his call 2026-10-09). It had been the only one of the
   // three populations whose headers stayed grey.
   if (m.team === "windows") return m.window || null;

@@ -516,7 +516,7 @@ This is a separate thing from the Tottenham tab's rule below, where his own
 team's box comes first whoever was at home.
 
 THE WINDOWS CARDS WEAR THE WINDOW'S COLOUR (his call 2026-10-09), the same
-purple and blue as his own tab -- #c08cff for NBC Saturday, #00b4d8 for Sky
+gold and blue as his own tab -- #e6b800 for NBC Saturday, #00b4d8 for Sky
 Sunday. They were the only one of the three populations whose headers stayed
 grey, because windowOf() looked the window up by club and a windows card has
 no club of his. It now reads m.window straight off the match.
@@ -705,12 +705,11 @@ HEADER COLOURS (2026-10-06): both domestic cups wear theirs only from the
 SEMIFINALS, where the ties move to Wembley -- the FA Cup #d71921, the League
 Cup #008f5e -- and read plain grey before that. Europe wears its colour
 throughout: UCL #5b9bea, UEL #f68e1f, UECL #2fc27a, and the Super Cup a silver
-of its own, #dcdce6. A TV WINDOW on his own cards wears the
-Premier League's own palette (2026-10-08): Sky Sunday its cyan dropped to
-#00b4d8 so the two read at the same weight, 6.7:1, and NBC
-Saturday its purple LIFTED to #c08cff. #37003c is a background in that
-palette, not ink -- at 13px on this card it is 1.0:1 against the card itself
-and cannot be seen -- brighter than the plain grey a cup round reads in. A EUROPEAN FINAL spells its
+of its own, #dcdce6. A TV WINDOW on his own cards wears a colour
+too: Sky Sunday the Premier League's cyan, dropped to #00b4d8 (2026-10-08),
+and NBC Saturday a gold, #e6b800, yellower than the Europa League's orange
+but short of the upset yellow (2026-12-30; a lifted purple, #c08cff, until
+then). A EUROPEAN FINAL spells its
 competition out -- `2019 Champions League Final | Madrid` -- where every other
 European night is short. A NIGHT INSIDE A TIE HE WON IS NOT A DEFEAT, so its score is not
 italic either -- City 2019 stands upright at 3-4.
