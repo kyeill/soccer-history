@@ -36,7 +36,8 @@ digits run wider than Source Sans 3's did and its default 1 is narrow (hence
 than they look; check 375, 412 and 1280px before raising one.
 
 The icon is a rewind arrow around a soccer ball (his pick of two, a pair with
-games-history's football). To keep it adaptive on Android, the manifest lists
+games-history's football), white on the same navy `#132257` since 2026-12-30 (it
+was yellow on teal). To keep it adaptive on Android, the manifest lists
 `any` and `maskable` as separate entries and the browser tab uses its own
 `favicon-32.png`. Files shown uncropped have rounded corners (no pointy squares);
 `maskable-*` and `icon-180` stay full squares for the phone to crop. A new
