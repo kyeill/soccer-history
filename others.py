@@ -37,6 +37,10 @@ ATL_COMPS = {
     "usa.open": ("USOC", "U.S. Open Cup"),
     "campeones.cup": ("CAMP", "Campeones Cup"),
 }
+# What ESPN calls the MLS regular season, which is left out. The SPRINT SEASON
+# is the short one of February to May 2027, played while MLS moves to a
+# fall-to-spring calendar (2026-12-30).
+MLS_REGULAR = ("Regular Season", "Sprint Season")
 US_FROM = "2010-01-01"
 # ESPN LEAVES SOME ADDRESSES BLANK AND HAS ONE PLAINLY WRONG (2026-10-16).
 # Every one of these is a stadium whose country is not in doubt. Toyota
@@ -249,7 +253,7 @@ def atlanta(store):
                     st = (e.get("seasonType") or {}).get("name") or ""
                     # everything but the MLS regular season -- and the 2020 MLS
                     # is Back tournament, which ESPN files in it (his call)
-                    if slug == "usa.1" and (st == "Regular Season" or "MLS is Back" in st):
+                    if slug == "usa.1" and (st in MLS_REGULAR or "MLS is Back" in st):
                         continue
                     if e["id"] in done:
                         continue

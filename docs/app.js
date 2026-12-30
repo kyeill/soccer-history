@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261230-004211. Modelled on games-history's Michigan view (michCard): one card
+   20261230-004952. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261230-004211";
+const BUILD = "20261230-004952";
 const CARD = [0x1c, 0x1f, 0x20];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter

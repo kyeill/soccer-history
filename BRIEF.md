@@ -272,7 +272,9 @@ SIX ON THE USMNT TAB (his calls 2026-10-16):
   United States played AT HOME was in the United States, which covers the
   rest. Records carry `v` so a field added later remakes them from the
   summaries already on disk, without a single call.
-- **Atlanta United:** the 2020 "MLS is Back" tournament is **out**. ITS CARDS
+- **Atlanta United:** the 2020 "MLS is Back" tournament is **out**, and so is
+  the 2027 "Sprint Season", which is ESPN's name for that spring's regular
+  season (2026-12-30). ITS CARDS
   CARRY NO SCORE BUBBLE AT ALL (his call 2026-10-16), as the Tigers' regular
   season does not on games-history: the figures keep the box's geometry, so
   they land where a boxed number would, and sit bare on the line. A defeat
