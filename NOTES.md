@@ -29,7 +29,8 @@ lists, opponent finishes, team details, the USMNT chain, TV listings.
 
 His Deep Winter palette, the Charcoal theme, the same as games-history:
 `#121414` page, `#1c1f20` cards, light blue `#6ab4e3`, and yellow `#f8ee58` for
-the selected tab and upsets. Google Sans, with Roboto Slab for the title. Its
+upsets. The selected tab's underline is white and the chosen EPL/Rivals view is
+Tottenham's official navy `#132257` (both 2026-12-30). Google Sans, with Roboto Slab for the title. Its
 digits run wider than Source Sans 3's did and its default 1 is narrow (hence
 `tabular-nums` on `body`), so the sizes in `site.CSS` are smaller
 than they look; check 375, 412 and 1280px before raising one.
@@ -40,6 +41,9 @@ games-history's football). To keep it adaptive on Android, the manifest lists
 `favicon-32.png`. Files shown uncropped have rounded corners (no pointy squares);
 `maskable-*` and `icon-180` stay full squares for the phone to crop. A new
 drawing means exporting all six PNGs again.
+
+On a touch screen a sideways swipe moves between the four tabs (2026-12-30), not
+between TV Windows and Rivals; `swipeTabs` in `app.js` says what counts as one.
 
 ## Traps already paid for
 

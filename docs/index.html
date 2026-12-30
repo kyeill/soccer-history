@@ -25,6 +25,9 @@ body{margin:0;background:var(--bg);color:var(--ink);
   /* its default 1 is far narrower than its 0, so every figure is fixed-width */
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
   overscroll-behavior-y:none}
+/* a sideways swipe changes tab (2026-12-30), so on a touch screen it must not
+   also pull the browser back a page; a trackpad keeps its own back gesture */
+@media (pointer:coarse){body{overscroll-behavior-x:none}}
 .wrap{max-width:1180px;margin:0 auto;padding:0 14px 90px}
 header{display:flex;align-items:baseline;gap:9px;padding:18px 0 10px}
 h1{font-family:var(--slab);font-size:20.8px;margin:0;letter-spacing:-.2px;font-weight:700;line-height:1.2}
@@ -41,14 +44,15 @@ nav{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:2px;
 nav button{flex:1;background:none;border:0;border-bottom:2px solid transparent;
   color:var(--muted);font:inherit;font-size:13.7px;font-weight:600;
   padding:9px 4px;cursor:pointer}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 
 /* the two views inside EPL/Rivals -- a segmented control, not more tabs */
 .viewbar{display:inline-flex;gap:0;margin:0 0 12px;border:1px solid var(--line);
   border-radius:8px;overflow:hidden;background:var(--card)}
 .viewbar button{background:none;border:0;color:var(--muted);font:inherit;
   font-size:12.8px;font-weight:600;padding:6px 16px;cursor:pointer;white-space:nowrap}
-.viewbar button[aria-selected="true"]{background:#244798;color:#fffff7}
+/* the chosen view wears Tottenham's official navy (2026-12-30) */
+.viewbar button[aria-selected="true"]{background:#132257;color:#fffff7}
 
 /* A TWO-TEAM CARD (TV Windows, Rivals): away line over home line, the
    winner's line washed in its own colour */
@@ -247,6 +251,6 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acce
 <div id="list"></div>
 </div>
 
-<script src="app.js?v=20261229-230545"></script>
+<script src="app.js?v=20261230-004211"></script>
 </body>
 </html>

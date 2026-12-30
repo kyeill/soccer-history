@@ -1449,6 +1449,46 @@ function draw() {
   trimHeads();
 }
 
+function openTab(b) {
+  if (b.dataset.top === VIEW) return;
+  VIEW = b.dataset.top;
+  document.querySelectorAll("nav button").forEach(x =>
+    x.setAttribute("aria-selected", String(x === b)));
+  MATCHES = ALL.filter(m => m.team === population());
+  FILT = defaults();
+  SORT = "asc";
+  draw();
+  window.scrollTo({ top: 0 });
+}
+/* SWIPE BETWEEN THE FOUR TABS on a touch screen (2026-12-30): left for the
+   next, right for the one before, stopping at either end. Only a quick, plainly
+   sideways, one-finger stroke counts, so scrolling, pinching and holding to
+   select text are left alone -- as is a stroke from the very edge of the
+   screen, which is the phone's own back gesture. */
+function swipeTabs() {
+  const EDGE = 24, FAR = 60, QUICK = 600;
+  let from = null;
+  document.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    const zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
+    from = e.touches.length > 1 || zoomed || t.clientX < EDGE ||
+      t.clientX > document.documentElement.clientWidth - EDGE
+      ? null : { x: t.clientX, y: t.clientY, at: e.timeStamp };
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { from = null; }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (!from) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - from.x, dy = t.clientY - from.y;
+    const quick = e.timeStamp - from.at < QUICK;
+    from = null;
+    if (!quick || Math.abs(dx) < FAR || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const tabs = Array.from(document.querySelectorAll("nav button"));
+    const b = tabs[tabs.findIndex(x => x.dataset.top === VIEW) + (dx < 0 ? 1 : -1)];
+    if (b) openTab(b);
+  }, { passive: true });
+}
+
 async function init() {
   const r = await fetch("games.json?v=" + BUILD).then(x => x.json());
   ALL = r.matches; TEAMS = r.teams; CURRENT = r.current;
@@ -1460,16 +1500,9 @@ async function init() {
   draw();
   document.querySelector("nav").addEventListener("click", e => {
     const b = e.target.closest("button[data-top]");
-    if (!b || b.dataset.top === VIEW) return;
-    VIEW = b.dataset.top;
-    document.querySelectorAll("nav button").forEach(x =>
-      x.setAttribute("aria-selected", String(x === b)));
-    MATCHES = ALL.filter(m => m.team === population());
-    FILT = defaults();
-    SORT = "asc";
-    draw();
-    window.scrollTo({ top: 0 });
+    if (b) openTab(b);
   });
+  swipeTabs();
   document.getElementById("viewbar").addEventListener("click", e => {
     const b = e.target.closest("button[data-sub]");
     if (!b || b.dataset.sub === SUB) return;
