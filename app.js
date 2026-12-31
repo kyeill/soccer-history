@@ -2,7 +2,6 @@
    __BUILD__. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
 const BUILD = "__BUILD__";
-const CARD = [0x1c, 0x1f, 0x20];
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
 // Arsenal, Chelsea, Liverpool, Man City, Man United (his order 2026-10-02)
@@ -122,16 +121,141 @@ function headColour(m) {
   }
   return COMP_COLOUR[m.comp] || null;
 }
-/* ---------- colour: the same wash maths as games-history ---------------- */
-function shade(hex, lighten, strength) {
-  lighten = lighten === undefined ? 0.42 : lighten;
-  strength = strength === undefined ? 0.34 : strength;
-  hex = (hex || "6a6a70").replace("#", "");
-  if (hex.length !== 6) hex = "6a6a70";
-  const p = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16))
-    .map(c => Math.round(c + (255 - c) * lighten));
-  return "#" + p.map((c, i) => Math.round(CARD[i] + (c - CARD[i]) * strength)
-    .toString(16).padStart(2, "0")).join("");
+/* ---------- TRUE COLOURS (his calls 2026-12-30) --------------------------
+   A win wears the club's real colour, as it does on games-history, instead of
+   a muted wash of it:
+
+     ONE-TEAM CARD (Tottenham, USMNT, Atlanta) -- the opponent's colour
+       a win                 the card fades from it
+       a win he shaded       the whole card, solid
+     TWO-TEAM CARD (EPL/Rivals) -- the winner's colour
+       a win                 the fade, on the winner's line alone
+       a card a mark fills   the whole card, solid
+
+   A draw or a loss never fills, shaded or not; HIS LEG RULES still decide
+   which night of a two-legged tie wears the fade. Everything printed on a
+   colour has to survive it:
+     trueFill  darkens a colour only until white reads on it (4.6:1), and lifts
+               a near-black off the page. A LIGHT club (Dortmund, Leeds) is left
+               at full strength on a filled card and takes dark type instead;
+               its fade starts from a dark gold, since dark type cannot follow
+               a fade down to the card.
+     fitText   keeps a header's own hue and moves it only until it reads (4.5:1)
+     crestOn   the crest, outlined in white where its own colour would hide it
+     ringOn    a border in the card's own colour, stepped lighter so it shows
+   TOTTENHAM IS THE EXCEPTION, as Michigan is there: plain white with navy
+   type, never darkened and never faded. */
+const INK = [255, 255, 247], NAVY = [19, 34, 87], BLACK = [17, 17, 20];
+const PAGE = [18, 20, 20], WHITE = [255, 255, 255];
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const ratio = (a, b) => contrast(rgbHex(a), rgbHex(b));
+const isLight = bg => lum(rgbHex(bg)) > .35;
+const FILLS = {}, FITS = {};
+/* A YELLOW DARKENED GOES OLIVE, so one is turned to gold first: same strength,
+   the hue moved to 43 degrees. Anything that is not a yellow is left alone. */
+function golden(c) {
+  const hi = Math.max.apply(null, c), lo = Math.min.apply(null, c), d = hi - lo;
+  if (d < 60 || c[2] !== lo) return c;
+  const hue = 60 * (c[0] === hi ? (c[1] - c[2]) / d : 2 + (c[2] - c[0]) / d);
+  return hue > 43 && hue < 72 ? [hi, lo + d * 43 / 60, lo] : c;
+}
+// -> [r, g, b]
+function trueFill(hex, filled) {
+  hex = (hex || "").replace("#", "").toLowerCase();
+  if (!/^[0-9a-f]{6}$/.test(hex)) hex = "6a6a70";
+  const raw = hexRgb("#" + hex);
+  if (filled && isLight(raw)) return raw;
+  if (FILLS[hex]) return FILLS[hex];
+  let c = isLight(raw) ? golden(raw) : raw, t = 0;
+  while (ratio(INK, mixRgb(c, [0, 0, 0], t)) < 4.6 && t < .8) t += .01;
+  c = mixRgb(c, [0, 0, 0], t);
+  t = 0;
+  while (ratio(mixRgb(c, WHITE, t), PAGE) < 1.75 && t < .5) t += .01;
+  return (FILLS[hex] = mixRgb(c, WHITE, t).map(Math.round));
+}
+// toward white on a dark fill, navy on Tottenham's white, black on a light club
+function fitText(hex, bg) {
+  const key = hex + bg;
+  if (FITS[key]) return FITS[key];
+  const to = !isLight(bg) ? INK : bg === WHITE ? NAVY : BLACK;
+  const c = hexRgb(hex);
+  let t = 0;
+  while (ratio(mixRgb(c, to, t), bg) < 4.5 && t < 1) t += .02;
+  return (FITS[key] = rgbHex(mixRgb(c, to, Math.min(t, 1))));
+}
+/* the page's own text colours, refitted for one coloured surface: set on the
+   card (or the line) they cascade to everything printed on it */
+const TEXT_VARS = { ink: "#fffff7", muted: "#a3a9ab", rank: "#6ab4e3",
+                    accent: "#f8ee58", loser: "#a9afb0" };
+function colourVars(bg, filled) {
+  return "--winwash:" + rgbHex(bg) + Object.keys(TEXT_VARS).map(k =>
+    ";--" + k + ":" + (k === "ink" && isLight(bg) ? rgbHex(bg === WHITE ? NAVY : BLACK)
+      : fitText(TEXT_VARS[k], bg))).join("") +
+    (filled ? ";--line:" + rgbHex(isLight(bg) ? mixRgb(bg, BLACK, .2)
+      : mixRgb(bg, WHITE, .16)) : "") + ";";
+}
+/* ...and the colours written INLINE -- a competition's header, his Footer
+   colour -- refitted the same way. A score box carries its own background, so
+   its type is left alone; one too close to a filled card takes a hairline. */
+function inlineOn(html, bg, filled) {
+  html = html.replace(/style="color:(#[0-9a-f]{6})/gi,
+    (m, c) => 'style="color:' + fitText(c, bg));
+  return !filled ? html : html.replace(/style="background:(#[0-9a-f]{6});/gi,
+    (m, c) => ratio(hexRgb(c), bg) >= 1.8 ? m
+      : m + "box-shadow:inset 0 0 0 1px " + (isLight(bg) ? "#00000059" : "#ffffff59") + ";");
+}
+// a club ESPN paints plain white wears its second colour: white is Tottenham's
+function clubColour(id) {
+  const t = TEAMS[id] || {};
+  const c = (t.color || t.alt || "6a6a70").toLowerCase();
+  return c === "ffffff" && t.alt ? t.alt : c;
+}
+function winFill(id, filled) {
+  if (id === SPURS) return WHITE;
+  return trueFill(clubColour(id), filled);
+}
+/* HOW MUCH OF A CREST STANDS OFF A COLOUR, 0 to 1. `steps` is its lightness at
+   eleven even steps (crests.py); 2.2:1 is where a mark starts to read. */
+function stands(steps, bg) {
+  const y = lum(rgbHex(bg));
+  let n = 0;
+  for (let i = 0; i < 40; i++) {
+    const at = (i + .5) / 4, k = Math.floor(at);
+    const v = steps[k] + (steps[Math.min(k + 1, 10)] - steps[k]) * (at - k);
+    if ((Math.max(v, y) + .05) / (Math.min(v, y) + .05) >= 2.2) n++;
+  }
+  return n / 40;
+}
+/* THE CREST ON A COLOUR (his pick 2026-12-30 from three): its own colours with a
+   thin white outline where they would vanish -- Arsenal's red on Arsenal red.
+   ESPN's white version goes on instead where it has a good one (Liverpool,
+   Forest, Juventus), and a one-colour line mark (Olympiacos) turns white.
+   All-white for everyone made blank shields, and blank flags. */
+function crestOn(id, bg) {
+  const t = TEAMS[id] || {}, src = t.logo || "", q = t.lq || {};
+  const as = (kind, url) => ({ src: url || src, cls: kind ? " " + kind : "" });
+  if (id === SPURS) return as(isLight(bg) ? "" : "white");
+  if (!q.l || stands(q.l, bg) >= .4) return as("");
+  if (q.d && stands(q.d, bg) >= .6) return as("", src.replace("/500/", "/500-dark/"));
+  if (isLight(bg)) return as("");
+  if (src.indexOf("/countries/") < 0 && stands(q.l, bg) <= .05) return as("white");
+  return as("edge");
+}
+// `on` is crestOn's answer, or nothing for a crest on a plain card. A club ESPN
+// keeps no crest for (Dnipro, dissolved) leaves a blank, not a broken image
+function crestImg(id, on) {
+  const c = on || { src: (TEAMS[id] || {}).logo || "", cls: "" };
+  return '<img class="crest' + c.cls + '" loading="lazy" src="' + esc(c.src) +
+    '" alt="" onerror="this.style.visibility=&quot;hidden&quot;">';
+}
+function ringOn(hex, bg) {
+  if (ratio(hexRgb(hex), bg) >= 1.6) return hex;
+  let t = 0;
+  const to = isLight(bg) ? BLACK : WHITE;
+  while (ratio(mixRgb(hexRgb(hex), to, t), bg) < 2.2 && t < .8) t += .02;
+  return rgbHex(mixRgb(hexRgb(hex), to, t));
 }
 function teamColour(id) {
   const t = TEAMS[id] || {};
@@ -637,12 +761,13 @@ function card(m) {
     if (m.leg === 2) { bar = false; bold = false; struck = m.result !== "W"; }
     else bold = false;
   }
+  // ONLY A WIN FILLS (his call 2026-12-30): the draws he shaded read dark, with
+  // whatever border he gave them. The Shade still makes them Memorable.
+  const filled = !!mx.shade && W;
+  const bg = filled || bar ? winFill(m.opp, filled) : null;
   const oppLine = '<div class="tl' + (bar ? " won" : "") + (bold ? " bold" : "") +
     (struck ? " struck" : "") + '"><span class="mstripe">' +
-    // a club ESPN keeps no crest for (Dnipro, dissolved) leaves a blank, not
-    // a broken-image icon
-    '<img class="crest" loading="lazy" src="' + esc(opp.logo || "") +
-      '" alt="" onerror="this.style.visibility=&quot;hidden&quot;">' +
+    crestImg(m.opp, bg && crestOn(m.opp, bg)) +
     '<span class="nm mnm"><span class="mn">' + esc(where) + seed + esc(name) +
     "</span>" + (fin ? '<span class="mfin' + (fin === "^" ? " tight" : "") +
       '">' + esc(fin) + "</span>" : "") +
@@ -742,7 +867,7 @@ function card(m) {
   // a FINAL wears a frame: grey, dashed on a loss, the competition's colour
   // when won -- as the Michigan bowls and title games do. HIS BORDER COLUMN
   // wins over it: a colour word, a hex, or "Opponent" for their colour.
-  let cls = " mich" + (L ? " dimmed" : "") + (mx.shade ? " mwash" : "") +
+  let cls = " mich" + (L ? " dimmed" : "") + (filled ? " mwash" : bg ? " wfade" : "") +
     (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "");
   let ring = "";
   let bc = null;
@@ -772,11 +897,11 @@ function card(m) {
   }
   if (bc) {
     cls += " celebrate";
-    ring = ";--celeb:" + bc + ";--celebring:" + bc + "44";
+    ring = "--celeb:" + (filled ? ringOn(bc, bg) : bc);
   }
   const headCol = headColour(m);
-  return '<div class="row' + cls + '" data-id="' + m.id + '" style="--winwash:' +
-    shade(teamColour(m.opp)) + ring + '">' +
+  const html = '<div class="row' + cls + '" data-id="' + m.id + '" style="' +
+    (bg ? colourVars(bg, filled) : "") + ring + '">' +
     '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + "><span>" +
     head + "</span></div>" +
     '<div class="teams">' + oppLine + "</div>" +
@@ -806,11 +931,12 @@ function card(m) {
       })
         .join("") + "</span>").join("") +
     "</div></div>";
+  return bg ? inlineOn(html, bg, filled) : html;
 }
 
 /* A TWO-TEAM CARD, for the matches that are nobody's of his: the TV windows
    and the rivals' results. Away line then home line, as games-history's cards
-   read, the winner's line washed in its own colour. */
+   read, the winner's line fading from its own colour. */
 // THE TOP SIX IN CAPITALS on these cards (his call 2026-10-02) -- the five
 // without Spurs, who read in plain case like everyone else (his call
 // 2026-10-05). BIG_SIX still leads that tab's Team filter.
@@ -862,31 +988,12 @@ function twoCard(m) {
     : m.legs ? m.opp
     : rivalWon ? m.rival : rivalLost ? m.opp : null;
   // HIS TWO CLUBS ARE NEVER IN BOLD (2026-10-02): a win of Arsenal's or
-  // Chelsea's is washed like any other, but their name and score stay plain
+  // Chelsea's is coloured like any other, but their name and score stay plain
   const rivals = m.team === "rivals";
   // the league-phase seed, in front of the name as it is on his own cards
   const seedOf = id => {
     const n = id === m.rival ? m.rival_lp : id === m.opp ? m.opp_lp : null;
     return n ? '<span class="rkin">' + n + "</span> " : "";
-  };
-  const line = (id, score, other) => {
-    const t = TEAMS[id] || {};
-    const win = !up && (winId ? id === winId : score > other);
-    return '<div class="tl2' + (win ? " won" : "") +
-      (win && (id === "359" || id === "363") ? " nobold" : "") + '">' +
-      // ESPN's Tottenham crest is dark on nothing and vanishes on these
-      // cards, so it is shown as a white silhouette (his call 2026-10-09)
-      '<img class="crest' + (id === SPURS ? " spurs" : "") +
-      '" loading="lazy" src="' + esc(t.logo || "") +
-      '" alt="" onerror="this.style.visibility=&quot;hidden&quot;">' +
-      '<span class="nm">' + seedOf(id) + esc(bigName(id, t, rivals)) + "</span>" +
-      // SETTLED PAST NINETY MINUTES UNDERLINES THE WINNER'S SCORE (his calls
-      // 2026-10-27), as it does on his own cards -- a shootout, or extra time
-      // without one. The header says "(5-3 Pen)" as well; the underline is
-      // what tells you at a glance WHICH side took it.
-      '<span class="sc' +
-      (!up && (m.pens || m.aet) && winId && id === winId ? " u" : "") +
-      '">' + (up ? "" : score) + "</span></div>";
   };
   // THE HEADER, IN PIECES so a phone breaks it between fields and never in
   // the middle of a channel's name (410px, 2026-10-02)
@@ -972,17 +1079,17 @@ function twoCard(m) {
   // HIS TOTTENHAM MARKS (2026-10-02), the way Michigan's TV windows read: a
   // white border on a Tottenham win or a draw with the Top Six, a dashed grey
   // one on a loss or a draw with anyone else, and a win over the Top Six
-  // fills the card in Spurs' own colour. Cards without Spurs wear nothing.
+  // fills the card in white. Cards without Spurs wear nothing.
   // NBC KEEPS THE LEFT COLUMN AND SKY THE RIGHT (his call 2026-10-09), so a
   // matchweek with two Sundays and no Saturday leaves the gap it really had.
   // Only where there are two columns to keep it in: a phone has one.
   let cls = wins ? (m.window === "NBC Saturday" ? " col-nbc" : " col-sky") : "";
   let ring = "";
-  let wash = winner ? shade(teamColour(winner)) : "transparent";
+  // whose colour the card wears: the winner's, unless a mark below says other
+  let paint = winner;
   const mark = (colour, fill) => {
     cls += " celebrate" + (fill ? " mwash" : "");
-    ring = ";--celeb:" + colour + ";--celebring:" + colour + "44";
-    if (fill) wash = shade(colour);
+    ring = "--celeb:" + colour;
   };
   // THE TWO OF THEM MEETING FILLS NOTHING (his call 2026-10-16): a card
   // washed in Arsenal's red to mark a defeat of Chelsea's reads as though
@@ -994,7 +1101,7 @@ function twoCard(m) {
     // HIS MARKS ON A RIVAL'S CARD (2026-10-09). A cup counts from the
     // semifinal; a European knockout counts when they went out of it, the
     // Champions League filled and the others bordered. And a Tottenham
-    // result outranks all of it: a win fills the card in his navy, a draw
+    // result outranks all of it: a win fills the card in white, a draw
     // takes the white border.
     const KNOCK = m.stage !== "Group Stage" && m.stage !== "League Phase";
     const euro = ["UCL", "UEL", "UECL"].indexOf(m.comp) > -1;
@@ -1006,12 +1113,12 @@ function twoCard(m) {
       // story whichever round it was.
       if (m.minnow && m.result === "L") {
         cls += " mwash";
-        wash = shade(teamColour(m.opp));
+        paint = m.opp;
       } else if (m.stage === "Final") {
         mark(col, true);
         // the fill is the club that beat them, as it is in Europe (his call
         // 2026-10-09); the border stays the competition's
-        wash = shade(teamColour(m.opp));
+        paint = m.opp;
       } else if (m.stage === "Semifinals") mark(col, false);
     }
     // a tie they went out of counts however the second leg itself ended
@@ -1019,11 +1126,12 @@ function twoCard(m) {
       mark(col, m.comp === "UCL");
       // THE FILL IS THE OPPONENT'S COLOUR (his call 2026-10-09) -- the club
       // that put them out -- while the border stays the competition's
-      if (m.comp === "UCL") wash = shade(teamColour(m.opp));
+      if (m.comp === "UCL") paint = m.opp;
     }
     if (m.opp === SPURS && m.result === "L") {
       // a Tottenham win fills the card WHITE, not navy (his call 2026-10-09)
       mark("#ffffff", true);
+      paint = SPURS;
     } else if (m.opp === SPURS && m.result === "D") {
       mark("#ffffff", false);
     }
@@ -1066,27 +1174,49 @@ function twoCard(m) {
     const big = TOP_SIX.indexOf(usHome ? m.away : m.home) > -1;
     if (us > them || (us === them && big)) {
       cls += " celebrate";
-      ring = ";--celeb:#ffffff;--celebring:#ffffff22";
+      ring = "--celeb:#ffffff";
       // a win over the Top Six fills the card WHITE (his call 2026-10-09;
       // it was the navy from 2026-10-02 until then)
-      if (us > them && big) { cls += " mwash"; wash = shade("#ffffff"); }
+      if (us > them && big) { cls += " mwash"; paint = SPURS; }
     } else {
       // A LOSS, OR A DRAW WITH ANYONE OUTSIDE THE TOP SIX: the dashed grey
       // border, and the scores go grey and lose their weight too (his call
       // 2026-10-09), which outranks the blue and the orange
       cls += " celebrate predash scgrey";
-      ring = ";--celeb:#8a8a92";
+      ring = "--celeb:#8a8a92";
     }
   }
-  if (derby) { cls = cls.replace(/ mwash/g, ""); wash = "transparent"; }
+  if (derby) { cls = cls.replace(/ mwash/g, ""); }
+  // the colour goes under the winner's line, or under the whole card
+  const filled = / mwash\b/.test(cls);
+  const bg = up || derby || !paint ? null : winFill(paint, filled);
+  if (filled && ring) ring = ring.replace(/#[0-9a-f]{6}/i, c => ringOn(c, bg));
+  const line = (id, score, other) => {
+    const t = TEAMS[id] || {};
+    const win = !up && (winId ? id === winId : score > other);
+    const lit = win && bg && !filled;
+    return '<div class="tl2' + (win ? " won" : "") + (lit && bg === WHITE ? " flat" : "") +
+      (win && (id === "359" || id === "363") ? " nobold" : "") + '"' +
+      (lit ? ' style="' + colourVars(bg) + '"' : "") + '>' +
+      crestImg(id, bg && (filled || lit) ? crestOn(id, bg)
+        : id === SPURS ? crestOn(id, PAGE) : null) +
+      '<span class="nm">' + seedOf(id) + esc(bigName(id, t, rivals)) + "</span>" +
+      // SETTLED PAST NINETY MINUTES UNDERLINES THE WINNER'S SCORE (his calls
+      // 2026-10-27), as it does on his own cards -- a shootout, or extra time
+      // without one. The header says "(5-3 Pen)" as well; the underline is
+      // what tells you at a glance WHICH side took it.
+      '<span class="sc' +
+      (!up && (m.pens || m.aet) && winId && id === winId ? " u" : "") +
+      '">' + (up ? "" : score) + "</span></div>";
+  };
   // the bar belongs to the field it introduces, so a wrap never leaves one
   // dangling at the end of a line
   const head = segs.map((x, i) => "<span>" +
     (i ? '<span class="msep">|</span> ' : "") + x + "</span>").join("") +
     (right ? '<span class="hright">' + right + "</span>" : "");
   const headCol = headColour(m);
-  return '<div class="row two' + cls + '" data-id="' + m.id +
-    '" style="--winwash:' + wash + ring + '">' +
+  const html = '<div class="row two' + cls + '" data-id="' + m.id +
+    '" style="' + (filled && bg ? colourVars(bg, true) : "") + ring + '">' +
     '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + ">" +
     head + "</div>" +
     '<div class="teams">' + line(homeId, hs, as) + line(awayId, as, hs) + "</div>" +
@@ -1094,6 +1224,7 @@ function twoCard(m) {
     (late ? '<div class="tags mdets"><span class="mdl"><span class="mdet">' +
       esc(late) + "</span></span></div>" : "") +
     "</div>";
+  return filled && bg ? inlineOn(html, bg, true) : html;
 }
 
 /* ---------- filters ------------------------------------------------------ */

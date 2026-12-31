@@ -89,6 +89,15 @@ jobs:
         if: steps.clock.outputs.go == 'yes'
         run: python harvest.py
 
+      # A new opponent's crest is measured once, so the page can tell where it
+      # would vanish. Without it the crest is simply drawn plain, so a miss must
+      # not fail the build.
+      - name: Measure crests for new clubs
+        if: steps.clock.outputs.go == 'yes'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python crests.py
+
       - name: Build the site
         if: steps.clock.outputs.go == 'yes'
         run: python site.py

@@ -376,7 +376,7 @@ Second tab, two views (a segmented bar, as in games-history):
 - **Rivals** -- 281 results: Arsenal 203, Chelsea 78, opening on every year,
   newest first. Arsenal's rule is applied across ALL competitions.
 
-Both draw a TWO-TEAM card (home line over away line, the winner washed), not
+Both draw a TWO-TEAM card (home line over away line, the winner's line in its colour), not
 his one-opponent card. A shootout decides the winner, and the header says
 "Pens 5-4".
 
@@ -619,12 +619,12 @@ opponent, so the English set reads both off the card.
 HIS TOTTENHAM MARKS on the TV Windows cards, as Michigan's TV windows read:
 a WHITE border on a Tottenham win or a draw with the Top Six, a DASHED GREY
 one on a loss or a draw with anyone else, and a win over the Top Six FILLS
-the card. ESPN paints Tottenham white, which washes out to a flat grey, so
-the fill uses the navy. Cards without Spurs wear nothing.
+the card -- in WHITE with navy type (his calls 2026-10-09 and 2026-12-30; navy
+until then). Cards without Spurs wear nothing.
 
 SCORERS: every Tottenham goal, on a WIN OR A DRAW with the Top Six (65 cards).
 Not on a loss. ARSENAL AND CHELSEA ARE NEVER IN BOLD -- a win of theirs is
-washed like anyone's, but their name and score stay plain.
+coloured like anyone's, but their name and score stay plain.
 
 A BAD NIGHT FOR ARSENAL OR CHELSEA (his call 2026-10-09) borders the card in
 the colour of the club that did it -- beaten by anyone, or held by anyone
@@ -715,7 +715,8 @@ European night is short. A NIGHT INSIDE A TIE HE WON IS NOT A DEFEAT, so its sco
 italic either -- City 2019 stands upright at 3-4.
 
 A TIE IS ONE RESULT, so the tie decides how each night reads, not the night's
-own score. Three marks, set separately: the colour bar, the bold name, the
+own score. Three marks, set separately: the colour ("bar" below; since
+2026-12-30 a fade across the card), the bold name, the
 strike through it.
 
 | tie   | leg | that night | bar | bold | struck |
@@ -849,8 +850,8 @@ they lost, 19 of them.
 WHAT THE CARD WEARS: a cup semifinal takes the border, a final the border and
 the fill. A European knockout they went OUT of is marked -- the Champions
 League filled, the Europa and Conference bordered -- however the last leg
-itself ended. A TOTTENHAM RESULT OUTRANKS ALL OF IT: a win fills the card in
-his navy with a white border, a draw takes the border alone.
+itself ended. A TOTTENHAM RESULT OUTRANKS ALL OF IT: a win fills the card
+white with a white border, a draw takes the border alone.
 
 A EUROPEAN TIE THEY WENT OUT OF IS ONE CARD, the second leg, with the
 AGGREGATE in the boxes and both legs in the header, the rival's score second

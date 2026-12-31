@@ -56,13 +56,14 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 .viewbar button[aria-selected="true"]{background:#132257;color:#fffff7}
 
 /* A TWO-TEAM CARD (TV Windows, Rivals): away line over home line, the
-   winner's line washed in its own colour */
+   winner's line fading from its own colour */
 .row.two .tl2{display:grid;grid-template-columns:22px minmax(0,1fr) auto;
   column-gap:8px;align-items:center;height:26px;padding:0 6px 0 7px;
   margin-left:-7px;border-radius:5px}
-.row.two .tl2.won{background:var(--winwash)}
+.row.two .tl2.won{background:linear-gradient(90deg,var(--winwash,transparent) 30%,var(--card))}
+.row.two .tl2.won.flat{background:var(--winwash)}
 .row.two .tl2.won .nm{font-weight:600}
-.row.two .tl2:not(.won) .nm{color:#a9afb0}
+.row.two .tl2:not(.won) .nm{color:var(--loser,#a9afb0)}
 .row.two .sc{font-size:13.7px;font-variant-numeric:tabular-nums;font-weight:600;
   min-width:18px;text-align:right}
 /* the two-team header is a row of fields: it breaks between them, never
@@ -133,9 +134,16 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 .row{display:grid;background:var(--card);border:1px solid var(--line);
   border-radius:9px;padding:10px 13px;grid-template-columns:1fr;
   grid-template-areas:"sport" "teams" "tags";align-items:start;align-content:start}
-.row.celebrate{border-color:var(--celeb,#ffcb05);
-  box-shadow:0 0 0 1px var(--celebring,#ffcb0544)}
-.row.predash{border-style:dashed;box-shadow:none}
+/* A SOLID BORDER IS 2px (his call 2026-12-30): one pixel was lost against real
+   team colours. It is an OUTLINE drawn inward, so a framed card stays the size
+   of its neighbour. A DASHED one -- a night they went out, a bad one for
+   Tottenham -- keeps the single pixel: its card is dark, so it shows. */
+.row.celebrate{border-color:transparent;background-origin:border-box;
+  outline:2px solid var(--celeb,#8a8a92);outline-offset:-2px}
+.row.celebrate.predash{outline:0;border:1px dashed var(--celeb,#8a8a92)}
+/* type is set on the coloured element itself: a refitted --ink alone does not
+   reach a `color` already computed on body */
+.row.mwash,.row.wfade,.tl2.won{color:var(--ink)}
 .sport{grid-area:sport;display:flex;flex-wrap:wrap;row-gap:2px;align-items:baseline;
   gap:10px;font-size:12.3px;font-weight:400;letter-spacing:0;
   text-transform:uppercase;color:var(--muted);margin-bottom:5px}
@@ -144,20 +152,21 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 .tl{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;
   align-items:center}
 .crest{width:21px;height:21px;object-fit:contain;display:block}
-/* ESPN's Tottenham crest is dark on nothing: on the two-team cards it is
-   shown as a white silhouette instead (his call 2026-10-09) */
-.row.two .crest.spurs{filter:brightness(0) invert(1)}
+/* a crest shown as a white silhouette: ESPN's Tottenham one is dark on nothing
+   (his call 2026-10-09). `edge` is the thin outline crestOn puts on (2026-12-30) */
+.crest.white{filter:brightness(0) invert(1)}
+.crest.edge{filter:drop-shadow(.8px 0 0 #fffff7) drop-shadow(-.8px 0 0 #fffff7) drop-shadow(0 .8px 0 #fffff7) drop-shadow(0 -.8px 0 #fffff7)}
 .mstripe{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:7px;
   align-items:baseline;align-content:center;min-width:0;height:26px;
   padding:0 6px 0 7px;margin-left:-7px;border-radius:5px}
 .mstripe .crest{align-self:center}
-.tl.won .mstripe{background:var(--winwash)}
+.row.wfade{background:linear-gradient(90deg,var(--winwash) 12%,var(--card) 78%)}
 .nm{font-size:14.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* THE COLOUR BAR, THE BOLD AND THE STRIKE ARE THREE SEPARATE MARKS (his leg
    rules 2026-10-06): a tie can be won on a night that was drawn, and lost on
    a night that was won, so each card sets them for itself. */
 .tl.bold .nm{font-weight:600}
-.tl:not(.won) .nm{color:#a9afb0}
+.tl:not(.won) .nm{color:var(--loser,#a9afb0)}
 .nm.mnm{display:flex;align-items:baseline;min-width:0}
 .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* a loss strikes the opponent through, as a Michigan loss does -- unless the
@@ -193,20 +202,19 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 .row.mich.nobox .sc.mbox{background:transparent!important;color:var(--ink)!important}
 .row.mich.nobox.dimmed .sc.mbox{color:var(--muted)!important}
 
-/* his Shade column fills the whole card in the opponent's colour */
+/* his Shade column fills the whole card in the opponent's colour, on a win */
 .row.mwash{background:var(--winwash)}
-.row.mwash .tl.won .mstripe{background:transparent}
 /* HE WAS THERE: a star under the crest, grey on a loss */
 .tags.mdets{position:relative}
 .mstar{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px;
-  text-align:center;color:#f2f2f0;font-weight:700;font-size:15.1px;line-height:1}
-.row.dimmed .mstar{color:#8a8a92}
+  text-align:center;color:var(--ink);font-weight:700;font-size:15.1px;line-height:1}
+.row.dimmed .mstar{color:var(--muted)}
 /* A HOME MATCH PLAYED SOMEWHERE ELSE: a dagger in the bottom-left corner,
    in the same gutter the star uses. On the few cards that would carry both,
    the star takes the top and the dagger keeps the bottom. */
 .mwem{position:absolute;left:0;bottom:0;width:22px;text-align:center;
-  color:#c9c9c4;font-size:14.2px;line-height:1}
-.row.dimmed .mwem{color:#8a8a92}
+  color:var(--ink);opacity:.85;font-size:14.2px;line-height:1}
+.row.dimmed .mwem{color:var(--muted)}
 .tags.mdets.both .mstar{top:0;transform:none}
 /* TWO GREY LINES (his call 2026-10-02): a European night's day/date/network
    sits above whatever else the card has to say */
@@ -329,7 +337,16 @@ def build():
     open(os.path.join(SITE, "sw.js"), "w", encoding="utf-8").write(SW.replace("__BUILD__", stamp))
     json.dump(MANIFEST, open(os.path.join(SITE, "manifest.webmanifest"), "w",
                              encoding="utf-8"), indent=1)
-    shutil.copyfile(os.path.join(OUT, "games.json"), os.path.join(SITE, "games.json"))
+    # how light each crest is (crests.py), so the page can tell where one vanishes
+    try:
+        crests = json.load(open(os.path.join(HERE, "data", "crests.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        crests = {}
+    for tid, row in crests.items():
+        if row and tid in data["teams"]:
+            data["teams"][tid]["lq"] = row
+    json.dump(data, open(os.path.join(SITE, "games.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
     # drawn once and committed: neither the build nor his machine has an image
     # library. art/icon.svg is the drawing the PNGs were made from
     for name in ICON_FILES:

@@ -16,13 +16,14 @@ every day at 6am Eastern.
 | `rivals.py` | Arsenal's and Chelsea's bad results |
 | `windows.py` | the two Premier League TV windows |
 | `tv.py` | US networks for Premier League matches |
+| `crests.py` | how light each club's crest is (`data/crests.json`), so the page can tell where one vanishes |
 | `site.py` | builds `docs/` (CSS, HTML shell, icons, service worker) |
 | `art/` | the app icon: `icon.svg` and the PNGs `site.py` copies into `docs/` |
 | `app.js` | the whole page |
 | `sheet_csv.py` | writes `sheet/*.csv`, the files he imports as Sheet tabs |
 
 `data/` is committed and holds what is slow to rebuild and never changes: goal
-lists, opponent finishes, team details, the USMNT chain, TV listings.
+lists, opponent finishes, team details, the USMNT chain, TV listings, crest lightness.
 `cache/` is raw ESPN answers and is NOT committed (Actions caches it).
 
 ## The look (his calls, 2026-12-29)
@@ -45,6 +46,50 @@ drawing means exporting all six PNGs again.
 
 On a touch screen a sideways swipe moves between the four tabs (2026-12-30), not
 between TV Windows and Rivals; `swipeTabs` in `app.js` says what counts as one.
+
+## True colours (his calls 2026-12-30, not to be undone)
+
+A win wears the club's real colour, as on games-history, instead of a muted
+wash. He picked every part of this from a mockup of real cards. "Wash" in class
+names (`mwash`, `--winwash`) now means that colour.
+
+| card | an ordinary win | a filled card |
+| --- | --- | --- |
+| one team (Tottenham, USMNT, Atlanta) | the card fades from the opponent's colour | the whole card, solid |
+| two teams (EPL/Rivals) | the winner's line fades | the whole card, solid |
+
+- **Only a win fills on the one-team cards.** He had shaded 13 draws and the 4-3
+  loss at Manchester City; they are dark now, with whatever border he gave them.
+  Their Shade still makes them Memorable, so do not clear it. His leg rules still
+  give a fade to a draw or loss inside a tie he won.
+- **Yellow and other light clubs are true yellow with dark type** on a filled
+  card. An ordinary win of theirs fades from dark gold, because dark type cannot
+  follow a fade down to the card. Plain darkening turned yellow olive, so
+  `golden()` moves the hue first.
+- **Tottenham is white with navy type**, solid, never faded.
+- **Manchester United stay his gold**, not red.
+- **Crests that vanish get a thin white outline.** ESPN has no on-colour crests
+  for soccer clubs (only for MLS), and all-white ones turn shields and flags into
+  blank shapes. Liverpool, Forest, Juventus and Swansea have a good white version
+  and use it.
+- **Solid borders are 2px, dashed ones 1px.** A border in the same colour as its
+  filled card steps lighter (`ringOn`), or most "Opponent" borders would vanish.
+
+What to know before touching it:
+
+- **ESPN's colours are often wrong at full strength**: pure white, black or pure
+  blue. The corrections are in `harvest.COLOUR_FIX`, most read off the club's own
+  crest. A new club that looks wrong goes there. A white club with no entry wears
+  its second colour.
+- **Set `color` on the coloured element**, not only the `--ink` variable: an
+  inherited colour is already computed on `body`.
+- `crests.py` runs in the daily build for new clubs only, and a miss never fails
+  it: the crest is just drawn plain. `python crests.py --all` measures all again.
+- Checked over every card, all years, at 1280, 412 and 375px: no text on a colour
+  under 4.5:1. Run that again after a change.
+- **To rebuild locally without old data**, pull, copy `docs/games.json` to
+  `output/`, then run `python site.py`. A new `COLOUR_FIX` entry reaches the page
+  only through a harvest.
 
 ## Traps already paid for
 

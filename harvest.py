@@ -472,6 +472,22 @@ COLOUR_FIX = {
     "Real Madrid": "efc444", "Eintracht Frankfurt": "0f0f12",
     "Marseille": "2fa0dc", "F.C. K\u00f8benhavn": "1a4f9c", "Valencia": "141418",
     "Wolfsberger": "1a8a3c",
+    # A WIN WEARS THE REAL COLOUR AT FULL STRENGTH NOW (2026-12-30), so a wrong
+    # one shows. ESPN gives these pure white, pure black or that same pure blue;
+    # each is read off the club's own crest or flag.
+    "RB Leipzig": "dd0741", "Sevilla": "d4021d", "FC Cologne": "ed1c24",
+    "Preston North End": "14284b", "Tranmere Rovers": "0c3c9c",
+    "Dynamo Kyiv": "0068b5", "Saudi Arabia": "006c35", "Canada": "d80621",
+    "Germany": "111114", "Asteras Tripoli": "24539c", "Tromso": "c8102e",
+    "Alajuelense": "d0202e", "FC Motagua": "243c9c", "Herediano": "c8102e",
+    "Feh\u00e9rv\u00e1r": "c8203c", "Chattanooga FC": "0c2454",
+    "Queens Park Rangers": "1d5ba4", "Dinamo Zagreb": "0c54b4",
+    "FC Porto": "0c5cab", "Schalke 04": "0c549c", "APOEL Nicosia": "243c9c",
+    "Dinamo Tbilisi": "24549c", "AFC Wimbledon": "1f3f94",
+    "Colchester United": "1f6fae", "Gillingham": "2454b4",
+    "Cura\u00e7ao": "0c2484", "El Salvador": "0f47af",
+    # ...and two yellows too sharp to fill a card with
+    "Watford": "fbee23", "Villarreal": "ffe600",
 }
 
 
