@@ -55,9 +55,18 @@ names (`mwash`, `--winwash`) now means that colour.
 
 | card | an ordinary win | a filled card |
 | --- | --- | --- |
-| one team (Tottenham, USMNT, Atlanta) | the card fades from the opponent's colour | the whole card, solid |
-| two teams (EPL/Rivals) | the winner's line fades | the whole card, solid |
+| one team (Tottenham, USMNT, Atlanta) | the card fades from the opponent's colour, straight across | the whole card, into the club's second colour at the bottom right |
+| two teams (EPL/Rivals) | the winner's line fades | the same |
 
+- **A filled card runs into the club's SECOND colour** (his call 2026-12-31, from
+  games-history's College tab), tilted 150 degrees so it arrives from the bottom
+  right corner. It replaced a solid card. `fitFades()` in `app.js` starts the fade
+  later on any card whose text would run into it, so no text changes colour.
+  `FADE` there and `.row.mwash` in `site.py` must agree.
+- **The second colours are typed, in `SECOND` in `app.js`**, not ESPN's: its
+  alternate is the current away shirt (Arsenal navy, Bournemouth lilac). They
+  follow the pairing in his Sheet's score boxes for the club's home kit, or the
+  club's own colours where he has none. A club not listed takes ESPN's.
 - **Only a win fills on the one-team cards.** A draw he shaded gets a softer fade
   than a win: half the colour, over half the distance (`wsoft`; his pick
   2026-12-31 from four on real cards, after a day of plain dark). So the Sheet's
@@ -69,7 +78,8 @@ names (`mwash`, `--winwash`) now means that colour.
   card. An ordinary win of theirs fades from dark gold, because dark type cannot
   follow a fade down to the card. Plain darkening turned yellow olive, so
   `golden()` moves the hue first.
-- **Tottenham is white with navy type**, solid, never faded.
+- **Tottenham is white with navy type.** Its winning line never fades; a filled
+  card ends in the navy.
 - **Manchester United stay his gold**, not red.
 - **Crests that vanish get a thin white outline.** ESPN has no on-colour crests
   for soccer clubs (only for MLS), and all-white ones turn shields and flags into
@@ -89,7 +99,8 @@ What to know before touching it:
 - `crests.py` runs in the daily build for new clubs only, and a miss never fails
   it: the crest is just drawn plain. `python crests.py --all` measures all again.
 - Checked over every card, all years, at 1280, 412 and 375px: no text on a colour
-  under 4.5:1. Run that again after a change.
+  under 4.5:1. Run that again after a change, and measure a filled card against
+  the tilted fade, not a flat colour.
 - **To rebuild locally without old data**, pull, copy `docs/games.json` to
   `output/`, then run `python site.py`. A new `COLOUR_FIX` entry reaches the page
   only through a harvest.

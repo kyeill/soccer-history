@@ -127,11 +127,12 @@ function headColour(m) {
 
      ONE-TEAM CARD (Tottenham, USMNT, Atlanta) -- the opponent's colour
        a win                 the card fades from it
-       a win he shaded       the whole card, solid
+       a win he shaded       the whole card, ending in the club's SECOND
+                             colour at the bottom right corner
        a draw he shaded      half the colour, over half the distance
      TWO-TEAM CARD (EPL/Rivals) -- the winner's colour
        a win                 the fade, on the winner's line alone
-       a card a mark fills   the whole card, solid
+       a card a mark fills   the whole card, into the second colour
 
    A draw or a loss never fills, shaded or not; HIS LEG RULES still decide
    which night of a two-legged tie wears the fade. Everything printed on a
@@ -145,7 +146,7 @@ function headColour(m) {
      crestOn   the crest, outlined in white where its own colour would hide it
      ringOn    a border in the card's own colour, stepped lighter so it shows
    TOTTENHAM IS THE EXCEPTION, as Michigan is there: plain white with navy
-   type, never darkened and never faded. */
+   type, never darkened. A filled card of theirs ends in the navy. */
 const INK = [255, 255, 247], NAVY = [19, 34, 87], BLACK = [17, 17, 20];
 const PAGE = [18, 20, 20], CARD = [28, 31, 32], WHITE = [255, 255, 255];
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -190,8 +191,9 @@ function fitText(hex, bg) {
    card (or the line) they cascade to everything printed on it */
 const TEXT_VARS = { ink: "#fffff7", muted: "#a3a9ab", rank: "#6ab4e3",
                     accent: "#f8ee58", loser: "#a9afb0" };
-function colourVars(bg, filled) {
-  return "--winwash:" + rgbHex(bg) + Object.keys(TEXT_VARS).map(k =>
+// `second` is a FILLED card's far corner (secondColour), and only a filled card's
+function colourVars(bg, filled, second) {
+  return "--winwash:" + rgbHex(bg) + (filled && second ? ";--second:" + second : "") + Object.keys(TEXT_VARS).map(k =>
     ";--" + k + ":" + (k === "ink" && isLight(bg) ? rgbHex(bg === WHITE ? NAVY : BLACK)
       : fitText(TEXT_VARS[k], bg))).join("") +
     (filled ? ";--line:" + rgbHex(isLight(bg) ? mixRgb(bg, BLACK, .2)
@@ -199,12 +201,14 @@ function colourVars(bg, filled) {
 }
 /* ...and the colours written INLINE -- a competition's header, his Footer
    colour -- refitted the same way. A score box carries its own background, so
-   its type is left alone; one too close to a filled card takes a hairline. */
-function inlineOn(html, bg, filled) {
+   its type is left alone; one too close to a filled card, or to the second
+   colour the boxes at the right can sit on, takes a hairline. */
+function inlineOn(html, bg, filled, second) {
   html = html.replace(/style="color:(#[0-9a-f]{6})/gi,
     (m, c) => 'style="color:' + fitText(c, bg));
   return !filled ? html : html.replace(/style="background:(#[0-9a-f]{6});/gi,
-    (m, c) => ratio(hexRgb(c), bg) >= 1.8 ? m
+    (m, c) => ratio(hexRgb(c), bg) >= 1.8 &&
+      !(second && ratio(hexRgb(c), hexRgb(second)) < 1.8) ? m
       : m + "box-shadow:inset 0 0 0 1px " + (isLight(bg) ? "#00000059" : "#ffffff59") + ";");
 }
 // a club ESPN paints plain white wears its second colour: white is Tottenham's
@@ -216,6 +220,59 @@ function clubColour(id) {
 function winFill(id, filled) {
   if (id === SPURS) return WHITE;
   return trueFill(clubColour(id), filled);
+}
+/* A CLUB'S SECOND COLOUR, the corner a filled card runs into (his call
+   2026-12-31, from games-history). ESPN's alternate is no use here: it is this
+   season's away shirt (Arsenal navy, Bournemouth lilac). So these are typed: the
+   pairing he gives the club's home kit in his Sheet's score boxes where he has
+   one, and the club's own colours where he does not. A club not listed takes
+   ESPN's, and one with nothing that differs stays solid. */
+const SECOND = {
+  // England
+  "359": "ffffff", "362": "95bfe5", "349": "000000",  // Arsenal, Aston Villa, Bournemouth
+  "337": "ffffff", "331": "ffffff", "379": "99d6ea",  // Brentford, Brighton, Burnley
+  "363": "ffffff", "384": "c4122e", "368": "ffffff",  // Chelsea, Crystal Palace, Everton
+  "370": "ffffff", "306": "000000", "373": "ffffff",  // Fulham, Hull, Ipswich
+  "357": "1e3674", "375": "ffffff", "364": "ffffff",  // Leeds, Leicester, Liverpool
+  "301": "002d62", "382": "6cabdd", "360": "da291c",  // Luton, Man City, Man United
+  "361": "ffffff", "381": "fff200", "393": "ffffff",  // Newcastle, Norwich, Forest
+  "398": "ffffff", "376": "ffffff", "366": "ffffff",  // Sheff United, Southampton, Sunderland
+  "318": "ffffff", "367": "132257", "395": "000000",  // Swansea, Tottenham, Watford
+  "383": "ffffff", "371": "1bb1e7", "380": "000000",  // West Brom, West Ham, Wolves
+  "347": "ffffff", "336": "ffffff", "369": "ffffff",  // Cardiff, Stoke, Middlesbrough
+  "335": "ffffff", "334": "ffffff", "385": "ffffff",  // Huddersfield, QPR, Portsmouth
+  "387": "ffb81c", "399": "ffffff", "3891": "ffffff",  // Bradford, Sheff Wed, Fleetwood
+  "372": "ffffff", "394": "ffffff", "391": "ffffff",  // Charlton, Preston, Millwall
+  // Europe
+  "132": "ffffff", "124": "000000", "125": "e1000f",  // Bayern, Dortmund, Frankfurt
+  "11420": "ffffff", "122": "ffffff", "160": "da291c",  // Leipzig, Cologne, Paris
+  "174": "ffffff", "176": "ffffff", "83": "004d98",  // Monaco, Marseille, Barcelona
+  "86": "ffffff", "1068": "ffffff", "102": "005187",  // Real Madrid, Atletico, Villarreal
+  "243": "ffffff", "110": "000000", "103": "000000",  // Sevilla, Inter, Milan
+  "111": "ffffff", "104": "f0bc42", "109": "ffffff",  // Juventus, Roma, Fiorentina
+  "139": "ffffff", "140": "ffffff", "148": "ffffff",  // Ajax, AZ, PSV
+  "1929": "ffffff", "437": "ffffff", "432": "fdb912",  // Benfica, Porto, Galatasaray
+  "435": "ffffff", "2290": "ffffff", "1963": "293484",  // Olympiacos, Red Star, CSKA
+  "2497": "ffdd00", "2980": "000000", "13294": "ffffff",  // APOEL, Bodo/Glimt, Wolfsberger
+  "494": "ffffff", "600": "ffffff", "909": "ffffff",  // Slavia, Dnipro, Copenhagen
+  "597": "ffffff", "440": "ffffff",  // Dinamo Zagreb, Dynamo Kyiv
+};
+// how different two colours LOOK, hue included: 0 is the same
+function apart(a, b) {
+  const lab = c => {
+    const v = c.map(x => (x /= 255) <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4));
+    const f = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const x = f((v[0] * .4124 + v[1] * .3576 + v[2] * .1805) / .95047),
+      y = f(v[0] * .2126 + v[1] * .7152 + v[2] * .0722),
+      z = f((v[0] * .0193 + v[1] * .1192 + v[2] * .9505) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  };
+  a = lab(a); b = lab(b);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+function secondColour(id, bg) {
+  const h = (SECOND[id] || (TEAMS[id] || {}).alt || "").toLowerCase();
+  return /^[0-9a-f]{6}$/.test(h) && apart(hexRgb("#" + h), bg) > 20 ? "#" + h : null;
 }
 /* HOW MUCH OF A CREST STANDS OFF A COLOUR, 0 to 1. `steps` is its lightness at
    eleven even steps (crests.py); 2.2:1 is where a mark starts to read. */
@@ -769,6 +826,7 @@ function card(m) {
   const soft = !!mx.shade && m.result === "D" && !bar;
   const bg = filled || bar ? winFill(m.opp, filled)
     : soft ? mixRgb(winFill(m.opp, false), CARD, .5).map(Math.round) : null;
+  const second = filled ? secondColour(m.opp, bg) : null;
   const oppLine = '<div class="tl' + (bar ? " won" : "") + (bold ? " bold" : "") +
     (struck ? " struck" : "") + '"><span class="mstripe">' +
     crestImg(m.opp, bg && crestOn(m.opp, bg)) +
@@ -905,7 +963,7 @@ function card(m) {
   }
   const headCol = headColour(m);
   const html = '<div class="row' + cls + '" data-id="' + m.id + '" style="' +
-    (bg ? colourVars(bg, filled) : "") + ring + '">' +
+    (bg ? colourVars(bg, filled, second) : "") + ring + '">' +
     '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + "><span>" +
     head + "</span></div>" +
     '<div class="teams">' + oppLine + "</div>" +
@@ -935,7 +993,7 @@ function card(m) {
       })
         .join("") + "</span>").join("") +
     "</div></div>";
-  return bg ? inlineOn(html, bg, filled) : html;
+  return bg ? inlineOn(html, bg, filled, second) : html;
 }
 
 /* A TWO-TEAM CARD, for the matches that are nobody's of his: the TV windows
@@ -1194,6 +1252,7 @@ function twoCard(m) {
   // the colour goes under the winner's line, or under the whole card
   const filled = / mwash\b/.test(cls);
   const bg = up || derby || !paint ? null : winFill(paint, filled);
+  const second = filled && bg ? secondColour(paint, bg) : null;
   if (filled && ring) ring = ring.replace(/#[0-9a-f]{6}/i, c => ringOn(c, bg));
   const line = (id, score, other) => {
     const t = TEAMS[id] || {};
@@ -1220,7 +1279,7 @@ function twoCard(m) {
     (right ? '<span class="hright">' + right + "</span>" : "");
   const headCol = headColour(m);
   const html = '<div class="row two' + cls + '" data-id="' + m.id +
-    '" style="' + (filled && bg ? colourVars(bg, true) : "") + ring + '">' +
+    '" style="' + (filled && bg ? colourVars(bg, true, second) : "") + ring + '">' +
     '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + ">" +
     head + "</div>" +
     '<div class="teams">' + line(homeId, hs, as) + line(awayId, as, hs) + "</div>" +
@@ -1228,7 +1287,7 @@ function twoCard(m) {
     (late ? '<div class="tags mdets"><span class="mdl"><span class="mdet">' +
       esc(late) + "</span></span></div>" : "") +
     "</div>";
-  return filled && bg ? inlineOn(html, bg, true) : html;
+  return filled && bg ? inlineOn(html, bg, true, second) : html;
 }
 
 /* ---------- filters ------------------------------------------------------ */
@@ -1551,6 +1610,67 @@ function trimHeads() {
   });
 }
 
+/* A FILLED CARD'S FADE KEEPS OUT OF ITS TEXT (from games-history's fitFades,
+   2026-12-31). Type is fitted to the club's own colour, and the second colour
+   comes in from the bottom right corner, so the fade WAITS, card by card, until
+   every word on it reads. Only where waiting to the end is not enough does a
+   piece turn white or near-black: `last` is .96, not .92 as there, or the lower
+   score on a wide TV Windows card lost the blue the upper one kept. FADE is the gradient in site.py's .mwash
+   rule: change one, change both. Everything is measured before anything is
+   written, so a long list lays out once. */
+const FADE = { deg: 150, from: .68, last: .96 };
+function fitFades() {
+  document.querySelectorAll("#list [data-fade]").forEach(e => {
+    e.style.color = e.dataset.fade;
+    delete e.dataset.fade;
+  });
+  const sx = Math.sin(FADE.deg * Math.PI / 180), sy = -Math.cos(FADE.deg * Math.PI / 180);
+  const range = document.createRange(), jobs = [];
+  document.querySelectorAll("#list .row.mwash").forEach(row => {
+    const second = row.style.getPropertyValue("--second").trim();
+    if (!second) return;
+    const a = hexRgb(row.style.getPropertyValue("--winwash").trim()), b = hexRgb(second);
+    const R = row.getBoundingClientRect(), len = R.width * sx + R.height * sy;
+    const place = (x, y) => ((x - R.left - R.width / 2) * sx +
+      (y - R.top - R.height / 2) * sy) / len + .5;
+    const at = (p, from) => mixRgb(a, b, Math.max(0, Math.min(1, (p - from) / (1 - from))));
+    // every run of type printed straight on the card, not in a box of its own
+    const bits = [], walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const e = walk.currentNode.parentElement;
+      if (!walk.currentNode.data.trim()) continue;
+      let up = e, boxed = false;
+      for (; up !== row && !boxed; up = up.parentElement)
+        boxed = getComputedStyle(up).backgroundColor !== "rgba(0, 0, 0, 0)";
+      if (boxed) continue;
+      const c = getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      range.selectNodeContents(walk.currentNode);
+      Array.prototype.forEach.call(range.getClientRects(), q => {
+        if (q.width) bits.push([e, c, place(q.left, q.top + q.height * .2),
+                                place(q.right, q.top + q.height * .8)]);
+      });
+    }
+    const reads = (c, p, q, from) => Math.min(ratio(c, at(p, from)), ratio(c, at(q, from)));
+    let from = FADE.from;
+    while (from < FADE.last && bits.some(([, c, p, q]) => reads(c, p, q, from) < 4.5)) from += .02;
+    const turn = bits.filter(([, c, p, q]) => reads(c, p, q, from) < 4.5).map(([e, c, p, q]) =>
+      [e, rgbHex([c, WHITE, [10, 12, 12]].sort((x, y) =>
+        reads(y, p, q, from) - reads(x, p, q, from))[0])]);
+    jobs.push([row, from, turn]);
+  });
+  jobs.forEach(([row, from, turn]) => {
+    row.style.setProperty("--from", (from * 100).toFixed(0) + "%");
+    turn.forEach(([e, c]) => {
+      if (!("fade" in e.dataset)) e.dataset.fade = e.style.color;
+      e.style.color = c;
+    });
+  });
+}
+function fitCards() { trimHeads(); fitFades(); }
+// the first draw can beat the web font, and is then measured in the wrong one
+if (document.fonts && document.fonts.addEventListener)
+  document.fonts.addEventListener("loadingdone", fitCards);
+
 function viewBar() {
   const bar = document.getElementById("viewbar");
   if (VIEW !== "epl") { bar.innerHTML = ""; bar.style.display = "none"; return; }
@@ -1583,7 +1703,7 @@ function draw() {
     "pinned", tv && !FILT.type && !FILT.team);
   document.getElementById("list").innerHTML = list.length
     ? list.map(render).join("") : '<div class="empty">No matches.</div>';
-  trimHeads();
+  fitCards();
 }
 
 function openTab(b) {
@@ -1685,7 +1805,7 @@ async function init() {
     window.scrollTo({ top: 0 });
   });
   let t = null;
-  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(trimHeads, 120); });
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fitCards, 120); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
 }
 init();
