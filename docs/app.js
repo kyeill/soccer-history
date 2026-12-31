@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261230-224628. Modelled on games-history's Michigan view (michCard): one card
+   20261231-110538. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261230-224628";
+const BUILD = "20261231-110538";
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
 // Arsenal, Chelsea, Liverpool, Man City, Man United (his order 2026-10-02)
