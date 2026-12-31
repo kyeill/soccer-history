@@ -163,6 +163,8 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
   padding:0 6px 0 7px;margin-left:-7px;border-radius:5px}
 .mstripe .crest{align-self:center}
 .row.wfade{background:linear-gradient(90deg,var(--winwash) 12%,var(--card) 78%)}
+/* a draw he shaded: app.js halves the colour, this halves the distance */
+.row.wfade.wsoft{background:linear-gradient(90deg,var(--winwash) 4%,var(--card) 42%)}
 .nm{font-size:14.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* THE COLOUR BAR, THE BOLD AND THE STRIKE ARE THREE SEPARATE MARKS (his leg
    rules 2026-10-06): a tie can be won on a night that was drawn, and lost on
@@ -262,6 +264,6 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 <div id="list"></div>
 </div>
 
-<script src="app.js?v=20261231-075349"></script>
+<script src="app.js?v=20261231-080116"></script>
 </body>
 </html>

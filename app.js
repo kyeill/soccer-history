@@ -128,6 +128,7 @@ function headColour(m) {
      ONE-TEAM CARD (Tottenham, USMNT, Atlanta) -- the opponent's colour
        a win                 the card fades from it
        a win he shaded       the whole card, solid
+       a draw he shaded      half the colour, over half the distance
      TWO-TEAM CARD (EPL/Rivals) -- the winner's colour
        a win                 the fade, on the winner's line alone
        a card a mark fills   the whole card, solid
@@ -146,7 +147,7 @@ function headColour(m) {
    TOTTENHAM IS THE EXCEPTION, as Michigan is there: plain white with navy
    type, never darkened and never faded. */
 const INK = [255, 255, 247], NAVY = [19, 34, 87], BLACK = [17, 17, 20];
-const PAGE = [18, 20, 20], WHITE = [255, 255, 255];
+const PAGE = [18, 20, 20], CARD = [28, 31, 32], WHITE = [255, 255, 255];
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const rgbHex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
@@ -761,10 +762,13 @@ function card(m) {
     if (m.leg === 2) { bar = false; bold = false; struck = m.result !== "W"; }
     else bold = false;
   }
-  // ONLY A WIN FILLS (his call 2026-12-30): the draws he shaded read dark, with
-  // whatever border he gave them. The Shade still makes them Memorable.
+  // ONLY A WIN FILLS (his call 2026-12-30). A DRAW HE SHADED takes a softer
+  // fade than a win: half the colour, over half the distance (his call
+  // 2026-12-31) -- unless his leg rules already give it the win's fade.
   const filled = !!mx.shade && W;
-  const bg = filled || bar ? winFill(m.opp, filled) : null;
+  const soft = !!mx.shade && m.result === "D" && !bar;
+  const bg = filled || bar ? winFill(m.opp, filled)
+    : soft ? mixRgb(winFill(m.opp, false), CARD, .5).map(Math.round) : null;
   const oppLine = '<div class="tl' + (bar ? " won" : "") + (bold ? " bold" : "") +
     (struck ? " struck" : "") + '"><span class="mstripe">' +
     crestImg(m.opp, bg && crestOn(m.opp, bg)) +
@@ -867,7 +871,7 @@ function card(m) {
   // a FINAL wears a frame: grey, dashed on a loss, the competition's colour
   // when won -- as the Michigan bowls and title games do. HIS BORDER COLUMN
   // wins over it: a colour word, a hex, or "Opponent" for their colour.
-  let cls = " mich" + (L ? " dimmed" : "") + (filled ? " mwash" : bg ? " wfade" : "") +
+  let cls = " mich" + (L ? " dimmed" : "") + (filled ? " mwash" : bg ? " wfade" : "") + (soft ? " wsoft" : "") +
     (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "");
   let ring = "";
   let bc = null;

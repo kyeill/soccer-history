@@ -58,10 +58,13 @@ names (`mwash`, `--winwash`) now means that colour.
 | one team (Tottenham, USMNT, Atlanta) | the card fades from the opponent's colour | the whole card, solid |
 | two teams (EPL/Rivals) | the winner's line fades | the whole card, solid |
 
-- **Only a win fills on the one-team cards.** He had shaded 13 draws and the 4-3
-  loss at Manchester City; they are dark now, with whatever border he gave them.
-  Their Shade still makes them Memorable, so do not clear it. His leg rules still
-  give a fade to a draw or loss inside a tie he won.
+- **Only a win fills on the one-team cards.** A draw he shaded gets a softer fade
+  than a win: half the colour, over half the distance (`wsoft`; his pick
+  2026-12-31 from four on real cards, after a day of plain dark). So the Sheet's
+  Shade column is how a draw gets colour. A shaded loss gets none.
+- **His leg rules outrank that.** A draw or loss inside a tie he won wears the full
+  win's fade, shaded or not: Sheffield United 2015, Fiorentina 2016, Frankfurt 2025
+  and the 4-3 loss at Manchester City. The fade there marks the tie.
 - **Yellow and other light clubs are true yellow with dark type** on a filled
   card. An ordinary win of theirs fades from dark gold, because dark type cannot
   follow a fade down to the card. Plain darkening turned yellow olive, so
