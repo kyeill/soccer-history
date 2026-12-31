@@ -1,7 +1,7 @@
 /* Soccer History -- the whole app. site.py copies this in and fills
-   20261231-110538. Modelled on games-history's Michigan view (michCard): one card
+   20261231-075349. Modelled on games-history's Michigan view (michCard): one card
    per match, the opponent on a colour stripe, the score in a box. */
-const BUILD = "20261231-110538";
+const BUILD = "20261231-075349";
 const SPURS = "367";
 // the Top Six bar Spurs: they lead the Team filter
 // Arsenal, Chelsea, Liverpool, Man City, Man United (his order 2026-10-02)
@@ -1492,7 +1492,11 @@ function trimHeads() {
     const hnet = head.querySelector("[data-net-short]");
     if (hnet && hnet.dataset.net) hnet.textContent = hnet.dataset.net;
     const lh = parseFloat(getComputedStyle(head).lineHeight) || 19;
-    const tall = () => head.getBoundingClientRect().height > lh * 1.5;
+    // TOO WIDE COUNTS AS TOO TALL: a header that is ONE field has nowhere to
+    // wrap, so it ran off the card instead and slid the whole page sideways
+    // (the 2025-26 Champions League Final at 375px, 2026-12-31).
+    const tall = () => head.getBoundingClientRect().height > lh * 1.5 ||
+      head.scrollWidth > head.clientWidth + 1;
     // A HOLIDAY LINE THAT WILL NOT HOLD THE DAY sends it up to the header,
     // where there is room (2026-10-09). This runs first, so what follows
     // measures the header as it will actually read.

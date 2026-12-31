@@ -68,6 +68,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
   min-width:18px;text-align:right}
 /* the two-team header is a row of fields: it breaks between them, never
    inside a channel's name (410px, 2026-10-02) */
+.row.two{grid-template-columns:minmax(0,1fr)}
 .row.two .sport{gap:7px}
 .row.two .sport>span{white-space:nowrap}
 /* THE BAR SITS BETWEEN THE TWO FIELDS, not against the second one (his catch
@@ -113,7 +114,9 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
   color:var(--muted);font-weight:700;margin-right:2px}
 .flabel:empty{margin-right:0}
 
-#list{display:grid;grid-template-columns:1fr;gap:8px;align-content:start}
+/* minmax(0,..) here and on the two-team card: a long header must never widen
+   the page; trimHeads() shortens it instead (2026-12-31) */
+#list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 @media (min-width:900px){#list{grid-template-columns:1fr 1fr;gap:9px}}
 @media (min-width:1240px){
   #list{grid-template-columns:repeat(3,1fr);gap:9px}

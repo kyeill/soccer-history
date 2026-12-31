@@ -93,6 +93,13 @@ What to know before touching it:
 
 ## Traps already paid for
 
+- **A header that is one field cannot wrap, so it widens the page instead**
+  (fixed 2026-12-31). The 2025-26 Champions League Final made the Rivals tab
+  slide sideways 4px at 375px with All Years on. `trimHeads()` looked only for a
+  header that got taller; it now also looks for one that is too wide, and shortens
+  it ("UCL Final"). Keep `minmax(0,1fr)` on `#list` and `.row.two`: with a plain
+  `1fr` the card grows to fit and nothing measures as too wide.
+
 - **Matchweeks come from openfootball, not ESPN** (ESPN has none) and not from
   the Fantasy Premier League API, which renumbers a postponed match into the
   gameweek it was played in. openfootball has three line layouts across the
