@@ -129,7 +129,8 @@ function headColour(m) {
        a win                 the card fades from it
        a win he shaded       the whole card, ending in the club's SECOND
                              colour at the bottom right corner
-       a draw he shaded      half the colour, over half the distance
+       a draw he shaded, or  half the colour, over half the distance
+       with a solid border
      TWO-TEAM CARD (EPL/Rivals) -- the winner's colour
        a win                 the fade, on the winner's line alone
        a card a mark fills   the whole card, into the second colour
@@ -819,11 +820,41 @@ function card(m) {
     if (m.leg === 2) { bar = false; bold = false; struck = m.result !== "W"; }
     else bold = false;
   }
-  // ONLY A WIN FILLS (his call 2026-12-30). A DRAW HE SHADED takes a softer
-  // fade than a win: half the colour, over half the distance (his call
-  // 2026-12-31) -- unless his leg rules already give it the win's fade.
+  // a FINAL wears a frame: grey, dashed on a loss, the competition's colour
+  // when won -- as the Michigan bowls and title games do. HIS BORDER COLUMN
+  // wins over it: a colour word, a hex, or "Opponent" for their colour.
+  let dashed = false;
+  let bc = null;
+  const bword = String(mx.border || "").trim().toLowerCase();
+  if (bword === "opponent") bc = bright("#" + teamColour(m.opp), 130);
+  else if (bword) bc = colourOf(bword) || COMP_COLOUR[bword.toUpperCase()] || null;
+  if (!bc && bigStage(m) && !up) {
+    bc = W && isFinal(m) ? (COMP_COLOUR[m.comp] || "#e8e8e8") : "#8a8a92";
+    if (L) dashed = true;
+  }
+  // ELIMINATED (his call 2026-10-07): the night Tottenham went out of a
+  // knockout wears a dashed grey border, and so does the first leg of that
+  // tie -- the two of them are one result. A group or league phase is not a
+  // knockout, so a defeat there is just a defeat.
+  const CUPS = ["FAC", "LC", "UCL", "UEL", "UECL"];
+  const phase = m.stage === "Group Stage" || m.stage === "League Phase";
+  if (!bc && !up && CUPS.indexOf(m.comp) > -1 && !phase &&
+      (m.leg ? m.through === false : L)) {
+    bc = "#8a8a92";
+    dashed = true;
+  }
+  // THE SAME FOR THE UNITED STATES (his call 2026-10-16): every knockout
+  // they went out of, in any of their competitions.
+  if (!bc && !up && m.team === "usmnt" && usKnockout(m) && wentOut(m)) {
+    bc = "#8a8a92";
+    dashed = true;
+  }
+  // ONLY A WIN FILLS (his call 2026-12-30). A DRAW HE SHADED, OR ONE WITH A
+  // SOLID BORDER (his call 2026-12-31), takes a softer fade than a win: half
+  // the colour, over half the distance -- unless his leg rules already give
+  // it the win's fade. A dashed border is a defeat, and colours nothing.
   const filled = !!mx.shade && W;
-  const soft = !!mx.shade && m.result === "D" && !bar;
+  const soft = m.result === "D" && !bar && (!!mx.shade || (!!bc && !dashed));
   const bg = filled || bar ? winFill(m.opp, filled)
     : soft ? mixRgb(winFill(m.opp, false), CARD, .5).map(Math.round) : null;
   const second = filled ? secondColour(m.opp, bg) : null;
@@ -926,37 +957,9 @@ function card(m) {
     rows.push({ items: h.tail || [], tv: 0 });
   }
 
-  // a FINAL wears a frame: grey, dashed on a loss, the competition's colour
-  // when won -- as the Michigan bowls and title games do. HIS BORDER COLUMN
-  // wins over it: a colour word, a hex, or "Opponent" for their colour.
   let cls = " mich" + (L ? " dimmed" : "") + (filled ? " mwash" : bg ? " wfade" : "") + (soft ? " wsoft" : "") +
-    (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "");
+    (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "") + (bc && dashed ? " predash" : "");
   let ring = "";
-  let bc = null;
-  const bword = String(mx.border || "").trim().toLowerCase();
-  if (bword === "opponent") bc = bright("#" + teamColour(m.opp), 130);
-  else if (bword) bc = colourOf(bword) || COMP_COLOUR[bword.toUpperCase()] || null;
-  if (!bc && bigStage(m) && !up) {
-    bc = W && isFinal(m) ? (COMP_COLOUR[m.comp] || "#e8e8e8") : "#8a8a92";
-    if (L) cls += " predash";
-  }
-  // ELIMINATED (his call 2026-10-07): the night Tottenham went out of a
-  // knockout wears a dashed grey border, and so does the first leg of that
-  // tie -- the two of them are one result. A group or league phase is not a
-  // knockout, so a defeat there is just a defeat.
-  const CUPS = ["FAC", "LC", "UCL", "UEL", "UECL"];
-  const phase = m.stage === "Group Stage" || m.stage === "League Phase";
-  if (!bc && !up && CUPS.indexOf(m.comp) > -1 && !phase &&
-      (m.leg ? m.through === false : L)) {
-    bc = "#8a8a92";
-    cls += " predash";
-  }
-  // THE SAME FOR THE UNITED STATES (his call 2026-10-16): every knockout
-  // they went out of, in any of their competitions.
-  if (!bc && !up && m.team === "usmnt" && usKnockout(m) && wentOut(m)) {
-    bc = "#8a8a92";
-    cls += " predash";
-  }
   if (bc) {
     cls += " celebrate";
     ring = "--celeb:" + (filled ? ringOn(bc, bg) : bc);

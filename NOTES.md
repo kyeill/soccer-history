@@ -67,10 +67,12 @@ names (`mwash`, `--winwash`) now means that colour.
   alternate is the current away shirt (Arsenal navy, Bournemouth lilac). They
   follow the pairing in his Sheet's score boxes for the club's home kit, or the
   club's own colours where he has none. A club not listed takes ESPN's.
-- **Only a win fills on the one-team cards.** A draw he shaded gets a softer fade
-  than a win: half the colour, over half the distance (`wsoft`; his pick
-  2026-12-31 from four on real cards, after a day of plain dark). So the Sheet's
-  Shade column is how a draw gets colour. A shaded loss gets none.
+- **Only a win fills on the one-team cards.** A draw he shaded, or one with a solid
+  border, gets a softer fade than a win: half the colour, over half the distance
+  (`wsoft`; his pick 2026-12-31 from four on real cards, after a day of plain dark).
+  The border counted from later that day (his call), so a draw needs no `x` in
+  Shade as well; Shade alone still works. A dashed border is a defeat and gives no
+  colour, and neither does Shade on a loss. The EPL/Rivals cards are not part of this.
 - **His leg rules outrank that.** A draw or loss inside a tie he won wears the full
   win's fade, shaded or not: Sheffield United 2015, Fiorentina 2016, Frankfurt 2025
   and the 4-3 loss at Manchester City. The fade there marks the tie.

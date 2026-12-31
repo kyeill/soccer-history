@@ -164,7 +164,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
   padding:0 6px 0 7px;margin-left:-7px;border-radius:5px}
 .mstripe .crest{align-self:center}
 .row.wfade{background:linear-gradient(90deg,var(--winwash) 12%,var(--card) 78%)}
-/* a draw he shaded: app.js halves the colour, this halves the distance */
+/* a draw he shaded or bordered: app.js halves the colour, this halves the distance */
 .row.wfade.wsoft{background:linear-gradient(90deg,var(--winwash) 4%,var(--card) 42%)}
 .nm{font-size:14.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* THE COLOUR BAR, THE BOLD AND THE STRIKE ARE THREE SEPARATE MARKS (his leg
