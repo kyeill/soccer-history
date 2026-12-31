@@ -5526,6 +5526,7 @@
 "kit":"Home",
 "opp_bg":"#ef0107",
 "opp_font":"#ffffff",
+"shade":true,
 "team_bg":"#ffffff",
 "team_font":"#132257"
 },
