@@ -66,7 +66,8 @@ names (`mwash`, `--winwash`) now means that colour.
 - **The second colours are typed, in `SECOND` in `app.js`**, not ESPN's: its
   alternate is the current away shirt (Arsenal navy, Bournemouth lilac). They
   follow the pairing in his Sheet's score boxes for the club's home kit, or the
-  club's own colours where he has none. A club not listed takes ESPN's.
+  club's own colours where he has none, then his own picks (below). A club not
+  listed takes ESPN's, and one too close to its card shows no corner (West Brom's navy).
 - **Only a win fills on the one-team cards.** A draw he shaded, or one with a solid
   border, gets a softer fade than a win: half the colour, over half the distance
   (`wsoft`; his pick 2026-12-31 from four on real cards, after a day of plain dark).
@@ -82,14 +83,20 @@ names (`mwash`, `--winwash`) now means that colour.
   `golden()` moves the hue first.
 - **Tottenham is white with navy type.** Its winning line never fades; a filled
   card ends in the navy.
-- **Manchester United stay his gold**, not red.
+- **HE PICKED THE CLUBS' COLOURS ONE BY ONE** (2026-12-31, on the Club Colors page,
+  202 clubs: 36 reviewed, and 26 more wear a suggestion of mine he left as shown). In
+  `app.js`: `CLUB_CARD` (beats ESPN and `COLOUR_FIX`), `CLUB_BORDER`, `CLUB_CREST` and
+  the corners in `SECOND`. Not to be undone. Manchester United are RED with gold since
+  then (gold until that night), Manchester City sky blue, Ajax black, Liverpool's corner
+  and border teal. His rules: the college ones, except that the border to avoid is WHITE
+  (Tottenham's), and yellow is fine.
 - **Crests that vanish get a thin white outline.** ESPN has no on-colour crests
   for soccer clubs (only for MLS), and all-white ones turn shields and flags into
   blank shapes. Liverpool, Forest, Juventus and Swansea have a good white version
   and use it.
 - **Solid borders are 2px, dashed ones 1px.** A club's border ("Opponent" in his
   Sheet, and a bad night for Arsenal or Chelsea on TV Windows) is a lighter shade of
-  its own card (`ringFor`; his call 2026-12-31 on games-history).
+  its own card (`ringFor`; his call 2026-12-31 on games-history), unless he picked one.
 
 **Brought over from games-history on 2026-12-31** ("update with any style changes"),
 all his picks there:
@@ -117,8 +124,8 @@ What to know before touching it:
 
 - **ESPN's colours are often wrong at full strength**: pure white, black or pure
   blue. The corrections are in `harvest.COLOUR_FIX`, most read off the club's own
-  crest. A new club that looks wrong goes there. A white club with no entry wears
-  its second colour.
+  crest. A new club that looks wrong goes there, or in `CLUB_CARD`, which needs no
+  harvest. A white club with no entry wears its second colour.
 - **Set `color` on the coloured element**, not only the `--ink` variable: an
   inherited colour is already computed on `body`.
 - `crests.py` runs in the daily build for new clubs only, and a miss never fails

@@ -216,8 +216,26 @@ function inlineOn(html, bg, filled, second) {
       !(second && ratio(hexRgb(c), hexRgb(second)) < 1.8) ? m
       : m + "box-shadow:inset 0 0 0 1px " + (isLight(bg) ? "#00000059" : "#ffffff59") + ";");
 }
+/* HIS CLUB COLOURS (his review on the Club Colors page, 2026-12-31): the card, the
+   border and the crest he chose, by ESPN team id, printed as he picked them. The card
+   beats ESPN's colour and harvest.COLOUR_FIX. A club not listed follows the rules:
+   ESPN's colour, and a border a lighter shade of it. No club's border is ever WHITE,
+   which is Tottenham's. The corner colours from the same review are in SECOND. */
+const CLUB_CARD = {
+  "382": "6cabdd", "360": "da291c", "83": "a50044",  // Manchester City, Manchester United, Barcelona
+  "183": "fedd00", "20232": "f7b5cd", "373": "0b4088",  // Columbus Crew, Inter Miami CF, Ipswich Town
+  "227": "ffd400", "139": "000000", "17362": "9bcde4",  // América, Ajax, Minnesota United FC
+  "189": "ce0e2d", "94": "ff6f00", "432": "fdb912",  // New England Revolution, Valencia, Galatasaray
+};
+const CLUB_BORDER = {
+  "382": "1c6bb0", "364": "00b2a9", "360": "f0a02c",  // Manchester City, Liverpool, Manchester United
+  "359": "e20520", "363": "3562a1", "371": "1bb1e7",  // Arsenal, Chelsea, West Ham United
+  "86": "efc444", "83": "2164a5",  // Real Madrid, Barcelona
+};
+const CLUB_CREST = { "110": "" };  // Inter in its own colours, on its blue card
 // a club ESPN paints plain white wears its second colour: white is Tottenham's
 function clubColour(id) {
+  if (CLUB_CARD[id]) return CLUB_CARD[id];
   const t = TEAMS[id] || {};
   const c = (t.color || t.alt || "6a6a70").toLowerCase();
   return c === "ffffff" && t.alt ? t.alt : c;
@@ -235,15 +253,15 @@ function winFill(id, filled) {
 const SECOND = {
   // England
   "359": "ffffff", "362": "95bfe5", "349": "000000",  // Arsenal, Aston Villa, Bournemouth
-  "337": "ffffff", "331": "ffffff", "379": "99d6ea",  // Brentford, Brighton, Burnley
+  "337": "fefe2b", "331": "ffffff", "379": "99d6ea",  // Brentford, Brighton, Burnley
   "363": "ffffff", "384": "c4122e", "368": "ffffff",  // Chelsea, Crystal Palace, Everton
   "370": "ffffff", "306": "000000", "373": "ffffff",  // Fulham, Hull, Ipswich
-  "357": "1e3674", "375": "ffffff", "364": "ffffff",  // Leeds, Leicester, Liverpool
-  "301": "002d62", "382": "6cabdd", "360": "da291c",  // Luton, Man City, Man United
-  "361": "ffffff", "381": "fff200", "393": "ffffff",  // Newcastle, Norwich, Forest
-  "398": "ffffff", "376": "ffffff", "366": "ffffff",  // Sheff United, Southampton, Sunderland
-  "318": "ffffff", "367": "132257", "395": "000000",  // Swansea, Tottenham, Watford
-  "383": "ffffff", "371": "1bb1e7", "380": "000000",  // West Brom, West Ham, Wolves
+  "357": "1e3674", "375": "fdbe11", "364": "00b2a9",  // Leeds, Leicester, Liverpool
+  "301": "002d62", "382": "1c6bb0", "360": "f0a02c",  // Luton, Man City, Man United
+  "361": "000000", "381": "fff200", "393": "ffffff",  // Newcastle, Norwich, Forest
+  "398": "000000", "376": "ffffff", "366": "000000",  // Sheff United, Southampton, Sunderland
+  "318": "ffffff", "367": "132257", "395": "ed2127",  // Swansea, Tottenham, Watford
+  "383": "122f67", "371": "1bb1e7", "380": "000000",  // West Brom, West Ham, Wolves
   "347": "ffffff", "336": "ffffff", "369": "ffffff",  // Cardiff, Stoke, Middlesbrough
   "335": "ffffff", "334": "ffffff", "385": "ffffff",  // Huddersfield, QPR, Portsmouth
   "387": "ffb81c", "399": "ffffff", "3891": "ffffff",  // Bradford, Sheff Wed, Fleetwood
@@ -255,12 +273,23 @@ const SECOND = {
   "86": "ffffff", "1068": "ffffff", "102": "005187",  // Real Madrid, Atletico, Villarreal
   "243": "ffffff", "110": "000000", "103": "000000",  // Sevilla, Inter, Milan
   "111": "ffffff", "104": "f0bc42", "109": "ffffff",  // Juventus, Roma, Fiorentina
-  "139": "ffffff", "140": "ffffff", "148": "ffffff",  // Ajax, AZ, PSV
-  "1929": "ffffff", "437": "ffffff", "432": "fdb912",  // Benfica, Porto, Galatasaray
+  "139": "d2122e", "140": "ffffff", "148": "ffffff",  // Ajax, AZ, PSV
+  "1929": "ffffff", "437": "ffffff", "432": "a90432",  // Benfica, Porto, Galatasaray
   "435": "ffffff", "2290": "ffffff", "1963": "293484",  // Olympiacos, Red Star, CSKA
-  "2497": "ffdd00", "2980": "000000", "13294": "ffffff",  // APOEL, Bodo/Glimt, Wolfsberger
+  "2497": "ffdd00", "2980": "000000", "13294": "000000",  // APOEL, Bodo/Glimt, Wolfsberger
   "494": "ffffff", "600": "ffffff", "909": "ffffff",  // Slavia, Dnipro, Copenhagen
   "597": "ffffff", "440": "ffffff",  // Dinamo Zagreb, Dynamo Kyiv
+  // the rest of his review
+  "8357": "f9ce00", "593": "008800", "8354": "f4d21d",  // AEL Limassol, Anzhi Makhachkala, Asteras Tripoli
+  "498": "ffffff", "5270": "ffffff", "344": "003362",  // Dinamo Tbilisi, Tromso, Wycombe Wanderers
+  "989": "0a4b9c", "339": "ffffff", "4411": "ffffff",  // FC Basel, Colchester United, LASK Linz
+  "635": "000000", "3713": "009448", "303": "ffffff",  // Newport County, Paços de Ferreira, Rochdale
+  "154": "000000", "397": "ffffff", "279": "ffffff",  // Vitesse, Barnsley, Doncaster Rovers
+  "529": "000000", "622": "ffffff", "389": "ffffff",  // Elfsborg, Ferencvaros, Gillingham
+  "7911": "ffffff", "2952": "ffffff", "611": "ffffff",  // Hoffenheim, Lokomotiv Plovdiv, Maccabi Haifa
+  "20771": "c9ae79", "278": "ffffff", "345": "ffffff",  // Marine, Morecambe, Tranmere Rovers
+  "105": "000000", "175": "ffd100", "94": "141418",  // Atalanta, Lens, Valencia
+  "131": "000000", "1895": "e00505", "169": "000000",  // Bayer Leverkusen, Besiktas, Rennes
 };
 // how different two colours LOOK, hue included: 0 is the same
 function apart(a, b) {
@@ -300,6 +329,7 @@ function crestOn(id, bg) {
   const t = TEAMS[id] || {}, src = t.logo || "", q = t.lq || {};
   const as = (kind, url) => ({ src: url || src, cls: kind ? " " + kind : "" });
   if (id === SPURS) return as(isLight(bg) ? "" : "white");
+  if (id in CLUB_CREST) return as(CLUB_CREST[id]);
   if (!q.l || stands(q.l, bg) >= .4) return as("");
   if (q.d && stands(q.d, bg) >= .6) return as("", src.replace("/500/", "/500-dark/"));
   if (isLight(bg)) return as("");
@@ -318,6 +348,7 @@ function crestImg(id, on) {
    that to show on the page. It was ESPN's colour brightened, which put a gold
    border round Manchester United. */
 function ringFor(id) {
+  if (CLUB_BORDER[id]) return "#" + CLUB_BORDER[id];
   const c = mixRgb(winFill(id, false), WHITE, .25);
   let k = 0;
   while (ratio(mixRgb(c, WHITE, k), PAGE) < 3 && k < 1) k += .01;
@@ -980,7 +1011,7 @@ function card(m) {
   let ring = band ? "--band:" + bandOf(band)[0] + ";--bandink:" + bandOf(band)[1] + ";" : "";
   if (bc) {
     cls += " celebrate";
-    ring += "--celeb:" + (filled && isLight(bg) ? ringOn(bc, bg) : bc);
+    ring += "--celeb:" + (filled && isLight(bg) && !CLUB_BORDER[m.opp] ? ringOn(bc, bg) : bc);
   }
   const headCol = headColour(m), mq = windowOf(m) ? ";--mq:1" : "";
   const html = '<div class="row' + cls + '" data-id="' + m.id + '" style="' +
