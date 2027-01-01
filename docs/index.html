@@ -172,6 +172,9 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
    a night that was won, so each card sets them for itself. */
 .tl.bold .nm{font-weight:600}
 .tl:not(.won) .nm{color:var(--loser,#a9afb0)}
+/* ...but a draw wearing the soft fade names them in white, as a win does (his call
+   2027-01-01). A dashed draw has no fade, and stays grey */
+.row.wsoft .tl .nm{color:var(--ink)}
 .nm.mnm{display:flex;align-items:baseline;min-width:0}
 .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* a loss strikes the opponent through, as a Michigan loss does -- unless the
@@ -278,6 +281,6 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 <div id="list"></div>
 </div>
 
-<script src="app.js?v=20270101-110548"></script>
+<script src="app.js?v=20270101-100015"></script>
 </body>
 </html>

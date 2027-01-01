@@ -72,7 +72,8 @@ names (`mwash`, `--winwash`) now means that colour.
   border, gets a softer fade than a win: half the colour, over half the distance
   (`wsoft`; his pick 2026-12-31 from four on real cards, after a day of plain dark).
   The border counted from later that day (his call), so a draw needs no `x` in
-  Shade as well; Shade alone still works. A dashed border is a defeat and gives no
+  Shade as well; Shade alone still works. The opponent's name on these is white, as
+  on a win, not grey (his call 2027-01-01). A dashed border is a defeat and gives no
   colour, and neither does Shade on a loss. The EPL/Rivals cards are not part of this.
 - **His leg rules outrank that.** A draw or loss inside a tie he won wears the full
   win's fade, shaded or not: Sheffield United 2015, Fiorentina 2016, Frankfurt 2025
