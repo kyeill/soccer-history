@@ -87,8 +87,31 @@ names (`mwash`, `--winwash`) now means that colour.
   for soccer clubs (only for MLS), and all-white ones turn shields and flags into
   blank shapes. Liverpool, Forest, Juventus and Swansea have a good white version
   and use it.
-- **Solid borders are 2px, dashed ones 1px.** A border in the same colour as its
-  filled card steps lighter (`ringOn`), or most "Opponent" borders would vanish.
+- **Solid borders are 2px, dashed ones 1px.** A club's border ("Opponent" in his
+  Sheet, and a bad night for Arsenal or Chelsea on TV Windows) is a lighter shade of
+  its own card (`ringFor`; his call 2026-12-31 on games-history).
+
+**Brought over from games-history on 2026-12-31** ("update with any style changes"),
+all his picks there:
+
+- **A special win fills its HEADER, not its border.** A colour he typed in Border on a
+  win (White, UEL) is a band across the top, and the border goes back to the opponent.
+  A final won has the competition's band and bold type (`.hb`, `.trophy`).
+- **A win has a border only where his Sheet says so**, finals included, so the USMNT
+  finals have the band alone. Losses and dashed frames are unchanged, and so is a
+  coloured border on a loss (the 4-3 at Manchester City keeps its white one).
+- **Corners start at 74% and end at 84%; an ordinary win is dark by 64%.** The draws'
+  fade stayed at 42%: he picked that one here. Corners still start later where text
+  would run into them, which is every filled TV Windows card (the lower score).
+- **A TV window's header colour is exact** (`--mq`), readable or not, the way he wanted
+  his Marquee headers. Sky blue on Arsenal or Sunderland red is the weakest, 1.9:1. White only on a card
+  of nearly the same colour, dark type on a light card.
+- **No text wraps to an extra row** (`fitLines`): spacing closes, then type shrinks, to
+  10px. At 360px one card still takes two lines, the 4-0 at Aston Villa in 2024. Every
+  one-team card is the same height. Measure a wrap without the PADDING: a band has some.
+- **Not brought over**, having no match here: his school colours and logos, the split
+  band, the early-season band, the ranked-rival fade, and the Sheet's Header column.
+  EPL/Rivals has no bands, as College has none.
 
 What to know before touching it:
 
@@ -102,7 +125,8 @@ What to know before touching it:
   it: the crest is just drawn plain. `python crests.py --all` measures all again.
 - Checked over every card, all years, at 1280, 412 and 375px: no text on a colour
   under 4.5:1. Run that again after a change, and measure a filled card against
-  the tilted fade, not a flat colour.
+  the tilted fade, not a flat colour. Two kinds fall short: the exact window headers
+  above, and a few at 4.4:1, which `fitFades` allows so as not to shrink a corner.
 - **To rebuild locally without old data**, pull, copy `docs/games.json` to
   `output/`, then run `python site.py`. A new `COLOUR_FIX` entry reaches the page
   only through a harvest.

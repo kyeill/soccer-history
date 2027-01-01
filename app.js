@@ -145,7 +145,7 @@ function headColour(m) {
                a fade down to the card.
      fitText   keeps a header's own hue and moves it only until it reads (4.5:1)
      crestOn   the crest, outlined in white where its own colour would hide it
-     ringOn    a border in the card's own colour, stepped lighter so it shows
+     ringFor   a club's border, a lighter shade of its own card
    TOTTENHAM IS THE EXCEPTION, as Michigan is there: plain white with navy
    type, never darkened. A filled card of theirs ends in the navy. */
 const INK = [255, 255, 247], NAVY = [19, 34, 87], BLACK = [17, 17, 20];
@@ -204,9 +204,13 @@ function colourVars(bg, filled, second) {
    colour -- refitted the same way. A score box carries its own background, so
    its type is left alone; one too close to a filled card, or to the second
    colour the boxes at the right can sit on, takes a hairline. */
+// A TV WINDOW'S COLOUR (--mq) IS PRINTED EXACTLY, readable or not (his call
+// 2026-12-31 for games-history's Marquee games): only a card of nearly the same
+// colour turns it white, and a light card still takes dark type.
 function inlineOn(html, bg, filled, second) {
-  html = html.replace(/style="color:(#[0-9a-f]{6})/gi,
-    (m, c) => 'style="color:' + fitText(c, bg));
+  html = html.replace(/style="color:(#[0-9a-f]{6})(;--mq:1)?/gi, (m, c, mq) =>
+    !mq || isLight(bg) ? 'style="color:' + fitText(c, bg)
+      : apart(hexRgb(c), bg) < 38 ? 'style="color:#fffff7' : m);
   return !filled ? html : html.replace(/style="background:(#[0-9a-f]{6});/gi,
     (m, c) => ratio(hexRgb(c), bg) >= 1.8 &&
       !(second && ratio(hexRgb(c), hexRgb(second)) < 1.8) ? m
@@ -309,6 +313,22 @@ function crestImg(id, on) {
   return '<img class="crest' + c.cls + '" loading="lazy" src="' + esc(c.src) +
     '" alt="" onerror="this.style.visibility=&quot;hidden&quot;">';
 }
+/* A CLUB'S BORDER IS A LIGHTER SHADE OF ITS CARD (his call 2026-12-31, from
+   games-history): a quarter of the way to white, further for a club too dark for
+   that to show on the page. It was ESPN's colour brightened, which put a gold
+   border round Manchester United. */
+function ringFor(id) {
+  const c = mixRgb(winFill(id, false), WHITE, .25);
+  let k = 0;
+  while (ratio(mixRgb(c, WHITE, k), PAGE) < 3 && k < 1) k += .01;
+  return rgbHex(mixRgb(c, WHITE, k));
+}
+/* THE HEADER BAND of a special win, [strip, type] */
+function bandOf(c) {
+  return [c, c === "#ffffff" ? rgbHex(NAVY)
+    : ratio(WHITE, hexRgb(c)) >= 4.5 ? "#ffffff" : rgbHex(BLACK)];
+}
+// a border on a FILLED card: any other colour is stepped until it shows there
 function ringOn(hex, bg) {
   if (ratio(hexRgb(hex), bg) >= 1.6) return hex;
   let t = 0;
@@ -726,16 +746,6 @@ function paintBox(bg, fg) {
   return ' style="background:' + bg + ";color:" +
     visibleInk(bg, fg || inkFor(bg)) + '"';
 }
-function bright(hex, floor) {
-  // an opponent's colour made bright enough to read as a border
-  let h = hex.replace("#", "");
-  if (h.length !== 6) return "#8a8a92";
-  let p = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
-  const top = Math.max.apply(null, p);
-  if (top < floor) p = p.map(c => Math.min(255, Math.round(c + (floor - top))));
-  return "#" + p.map(c => c.toString(16).padStart(2, "0")).join("");
-}
-
 function card(m) {
   const opp = TEAMS[m.opp] || { card: m.opp };
   const mx = m.mx || {};
@@ -820,16 +830,16 @@ function card(m) {
     if (m.leg === 2) { bar = false; bold = false; struck = m.result !== "W"; }
     else bold = false;
   }
-  // a FINAL wears a frame: grey, dashed on a loss, the competition's colour
-  // when won -- as the Michigan bowls and title games do. HIS BORDER COLUMN
-  // wins over it: a colour word, a hex, or "Opponent" for their colour.
+  // HIS BORDER COLUMN: a colour word, a hex, or "Opponent" for their colour.
+  // A final he did not win, or a neutral night of Tottenham's, wears a grey
+  // frame without being asked, dashed on a loss. A WIN never does (see below).
   let dashed = false;
   let bc = null;
   const bword = String(mx.border || "").trim().toLowerCase();
-  if (bword === "opponent") bc = bright("#" + teamColour(m.opp), 130);
+  if (bword === "opponent") bc = ringFor(m.opp);
   else if (bword) bc = colourOf(bword) || COMP_COLOUR[bword.toUpperCase()] || null;
-  if (!bc && bigStage(m) && !up) {
-    bc = W && isFinal(m) ? (COMP_COLOUR[m.comp] || "#e8e8e8") : "#8a8a92";
+  if (!bc && bigStage(m) && !up && !W) {
+    bc = "#8a8a92";
     if (L) dashed = true;
   }
   // ELIMINATED (his call 2026-10-07): the night Tottenham went out of a
@@ -849,6 +859,13 @@ function card(m) {
     bc = "#8a8a92";
     dashed = true;
   }
+  // A SPECIAL WIN FILLS ITS HEADER, NOT ITS BORDER (his calls 2026-12-31, from
+  // games-history): a colour he typed in Border (White, UEL), or a final won, is
+  // the band across the top. The border goes back to the opponent, and is there
+  // only where his Sheet has one: a final he left blank has the band alone.
+  let band = null;
+  if (W && bc && !dashed && bword !== "opponent") { band = bc; bc = ringFor(m.opp); }
+  else if (W && isFinal(m)) band = COMP_COLOUR[m.comp] || "#e8e8e8";
   // ONLY A WIN FILLS (his call 2026-12-30). A DRAW HE SHADED, OR ONE WITH A
   // SOLID BORDER (his call 2026-12-31), takes a softer fade than a win: half
   // the colour, over half the distance -- unless his leg rules already give
@@ -958,16 +975,17 @@ function card(m) {
   }
 
   let cls = " mich" + (L ? " dimmed" : "") + (filled ? " mwash" : bg ? " wfade" : "") + (soft ? " wsoft" : "") +
-    (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "") + (bc && dashed ? " predash" : "");
-  let ring = "";
+    (oneBox ? " onebox" : "") + (m.team === "atlanta" ? " nobox" : "") + (bc && dashed ? " predash" : "") +
+    (band ? " hb" : "") + (W && isFinal(m) ? " trophy" : "");
+  let ring = band ? "--band:" + bandOf(band)[0] + ";--bandink:" + bandOf(band)[1] + ";" : "";
   if (bc) {
     cls += " celebrate";
-    ring = "--celeb:" + (filled ? ringOn(bc, bg) : bc);
+    ring += "--celeb:" + (filled && isLight(bg) ? ringOn(bc, bg) : bc);
   }
-  const headCol = headColour(m);
+  const headCol = headColour(m), mq = windowOf(m) ? ";--mq:1" : "";
   const html = '<div class="row' + cls + '" data-id="' + m.id + '" style="' +
     (bg ? colourVars(bg, filled, second) : "") + ring + '">' +
-    '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + "><span>" +
+    '<div class="sport"' + (headCol ? ' style="color:' + headCol + mq + '"' : "") + "><span>" +
     head + "</span></div>" +
     '<div class="teams">' + oppLine + "</div>" +
     '<div class="tags mdets' + (mx.attended && m.elsewhere ? " both" : "") +
@@ -1214,8 +1232,7 @@ function twoCard(m) {
       const rs = rHome ? hs : as, os = rHome ? as : hs;
       if (rs > os) return;
       if (rs === os && BIG_SIX.indexOf(them) > -1) return;
-      // bright enough to read as a border: Fulham's black would not
-      mark(bright("#" + teamColour(them), 130), false);
+      mark(ringFor(them), false);
     });
     // ...and a GOOD night of theirs is played down (his call 2026-10-09):
     // a win of theirs, or a draw with the top six, takes the weight off BOTH
@@ -1280,10 +1297,10 @@ function twoCard(m) {
   const head = segs.map((x, i) => "<span>" +
     (i ? '<span class="msep">|</span> ' : "") + x + "</span>").join("") +
     (right ? '<span class="hright">' + right + "</span>" : "");
-  const headCol = headColour(m);
+  const headCol = headColour(m), mq = windowOf(m) ? ";--mq:1" : "";
   const html = '<div class="row two' + cls + '" data-id="' + m.id +
     '" style="' + (filled && bg ? colourVars(bg, true, second) : "") + ring + '">' +
-    '<div class="sport"' + (headCol ? ' style="color:' + headCol + '"' : "") + ">" +
+    '<div class="sport"' + (headCol ? ' style="color:' + headCol + mq + '"' : "") + ">" +
     head + "</div>" +
     '<div class="teams">' + line(homeId, hs, as) + line(awayId, as, hs) + "</div>" +
     // THE GOAL THAT DID FOR THEM, under the two clubs (his call 2026-10-09)
@@ -1561,7 +1578,11 @@ function trimHeads() {
     // TOO WIDE COUNTS AS TOO TALL: a header that is ONE field has nowhere to
     // wrap, so it ran off the card instead and slid the whole page sideways
     // (the 2025-26 Champions League Final at 375px, 2026-12-31).
-    const tall = () => head.getBoundingClientRect().height > lh * 1.5 ||
+    // ...and its PADDING DOES NOT: a header band has some (games-history's
+    // trap, where every banded header was shortened for nothing)
+    const cs = getComputedStyle(head);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const tall = () => head.getBoundingClientRect().height - pad > lh * 1.5 ||
       head.scrollWidth > head.clientWidth + 1;
     // A HOLIDAY LINE THAT WILL NOT HOLD THE DAY sends it up to the header,
     // where there is room (2026-10-09). This runs first, so what follows
@@ -1621,7 +1642,35 @@ function trimHeads() {
    score on a wide TV Windows card lost the blue the upper one kept. FADE is the gradient in site.py's .mwash
    rule: change one, change both. Everything is measured before anything is
    written, so a long list lays out once. */
-const FADE = { deg: 150, from: .68, last: .96 };
+/* NO TEXT WRAPS TO AN EXTRA ROW (his call 2026-12-31, from games-history). Once
+   the short forms above are used up, a line that still wraps closes its gaps and
+   letter spacing, then its type shrinks, as far as 10px. One that cannot fit even
+   then (five scorers on a small phone) is left at full size on two lines. */
+const LINE_FLOOR = 10;                        // px of type
+const LINE_PROPS = ["font-size", "letter-spacing", "line-height", "column-gap"];
+function fitLines() {
+  const all = Array.from(document.querySelectorAll("#list .sport,#list .mdl"));
+  const clear = e => LINE_PROPS.forEach(p => e.style.removeProperty(p));
+  all.forEach(clear);
+  const over = e => {
+    const cs = getComputedStyle(e);
+    return e.getBoundingClientRect().height - parseFloat(cs.paddingTop) -
+      parseFloat(cs.paddingBottom) > parseFloat(cs.lineHeight) * 1.5;
+  };
+  all.filter(over).forEach(e => {
+    const cs = getComputedStyle(e), lh = cs.lineHeight;
+    let size = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0;
+    e.style.lineHeight = lh;
+    e.style.columnGap = "5px";
+    const tight = -.025 * size;
+    while (over(e) && ls > tight) e.style.letterSpacing = (ls = Math.max(tight, ls - .1)) + "px";
+    while (over(e) && size > LINE_FLOOR) e.style.fontSize = (size = Math.max(LINE_FLOOR, size - .2)) + "px";
+    if (over(e)) clear(e);
+  });
+}
+/* EVERY CORNER IS ONE SIZE (his calls 2026-12-31, from games-history): the second
+   colour starts at .74 and is complete .10 later. */
+const FADE = { deg: 150, from: .74, span: .10, last: .96 };
 function fitFades() {
   document.querySelectorAll("#list [data-fade]").forEach(e => {
     e.style.color = e.dataset.fade;
@@ -1636,7 +1685,7 @@ function fitFades() {
     const R = row.getBoundingClientRect(), len = R.width * sx + R.height * sy;
     const place = (x, y) => ((x - R.left - R.width / 2) * sx +
       (y - R.top - R.height / 2) * sy) / len + .5;
-    const at = (p, from) => mixRgb(a, b, Math.max(0, Math.min(1, (p - from) / (1 - from))));
+    const at = (p, from) => mixRgb(a, b, Math.max(0, Math.min(1, (p - from) / FADE.span)));
     // every run of type printed straight on the card, not in a box of its own
     const bits = [], walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) {
@@ -1655,21 +1704,25 @@ function fitFades() {
     }
     const reads = (c, p, q, from) => Math.min(ratio(c, at(p, from)), ratio(c, at(q, from)));
     let from = FADE.from;
-    while (from < FADE.last && bits.some(([, c, p, q]) => reads(c, p, q, from) < 4.5)) from += .02;
-    const turn = bits.filter(([, c, p, q]) => reads(c, p, q, from) < 4.5).map(([e, c, p, q]) =>
+    // a window's exact colour may not read on the card at all: the fade then only
+    // has to make it no worse
+    const need = c => Math.min(4.5, ratio(c, a) * .97);
+    while (from < FADE.last && bits.some(([, c, p, q]) => reads(c, p, q, from) < need(c))) from += .02;
+    const turn = bits.filter(([, c, p, q]) => reads(c, p, q, from) < need(c)).map(([e, c, p, q]) =>
       [e, rgbHex([c, WHITE, [10, 12, 12]].sort((x, y) =>
         reads(y, p, q, from) - reads(x, p, q, from))[0])]);
     jobs.push([row, from, turn]);
   });
   jobs.forEach(([row, from, turn]) => {
     row.style.setProperty("--from", (from * 100).toFixed(0) + "%");
+    row.style.setProperty("--to", ((from + FADE.span) * 100).toFixed(0) + "%");
     turn.forEach(([e, c]) => {
       if (!("fade" in e.dataset)) e.dataset.fade = e.style.color;
       e.style.color = c;
     });
   });
 }
-function fitCards() { trimHeads(); fitFades(); }
+function fitCards() { trimHeads(); fitLines(); fitFades(); }
 // the first draw can beat the web font, and is then measured in the wrong one
 if (document.fonts && document.fonts.addEventListener)
   document.fonts.addEventListener("loadingdone", fitCards);

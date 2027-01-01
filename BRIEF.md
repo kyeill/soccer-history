@@ -630,8 +630,8 @@ A BAD NIGHT FOR ARSENAL OR CHELSEA (his call 2026-10-09) borders the card in
 the colour of the club that did it -- beaten by anyone, or held by anyone
 outside the top six. Two exceptions: the two of them playing EACH OTHER wears
 nothing, and a DRAW WITH THE TOP SIX is a point dropped by both. The colour is
-brightened to a floor of 130, as the Tottenham cards' opponent borders are, so
-Fulham's black still reads. A Tottenham mark outranks it: Spurs are marked
+a lighter shade of that club's card, as the Tottenham cards' opponent borders are
+(2026-12-31), so Fulham's black still reads. A Tottenham mark outranks it: Spurs are marked
 last and overwrite.
 
 THE SCORES TAKE THE CFB RANKING COLOURS (his call 2026-10-09), the ones

@@ -120,7 +120,7 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
 @media (min-width:900px){#list{grid-template-columns:1fr 1fr;gap:9px}}
 @media (min-width:1240px){
   #list{grid-template-columns:repeat(3,1fr);gap:9px}
-  #list .row{padding:10px 11px}
+  #list .row{padding:10px 11px;--px:11px}
   /* the TV Windows view stops at two (his call 2026-10-09) */
   #list.two-up{grid-template-columns:1fr 1fr}
 }
@@ -163,7 +163,8 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
   align-items:baseline;align-content:center;min-width:0;height:26px;
   padding:0 6px 0 7px;margin-left:-7px;border-radius:5px}
 .mstripe .crest{align-self:center}
-.row.wfade{background:linear-gradient(90deg,var(--winwash) 12%,var(--card) 78%)}
+/* dark by 64% of the way (his pick 2026-12-31 on games-history; 78% until then) */
+.row.wfade{background:linear-gradient(90deg,var(--winwash) 8%,var(--card) 64%)}
 /* a draw he shaded or bordered: app.js halves the colour, this halves the distance */
 .row.wfade.wsoft{background:linear-gradient(90deg,var(--winwash) 4%,var(--card) 42%)}
 .nm{font-size:14.6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -212,7 +213,16 @@ nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:#ffffff}
    on games-history): tilted, so it is never taken for an ordinary win's straight
    fade. fitFades in app.js reads this same angle and start, and moves the start */
 .row.mwash{background:linear-gradient(150deg,
-  var(--winwash) var(--from,68%),var(--second,var(--winwash)))}
+  var(--winwash) var(--from,74%),var(--second,var(--winwash)) var(--to,84%))}
+/* THE HEADER BAND (his call 2026-12-31, from games-history): a special win fills its
+   header strip, inside the 2px border if it has one. Every header on a one-team card
+   sits 3px higher so a banded one lines up with its neighbours; the space comes back
+   below it. The strip runs 1px UNDER the border, or a hairline shows between them. */
+.row.mich .sport{margin-top:-3px;margin-bottom:8px}
+.row.mich.hb .sport{margin:-10px calc(0px - var(--px,13px)) 5px;
+  padding:7px var(--px,13px) 3px;border-radius:8px 8px 0 0;background:var(--band)}
+.row.mich.hb .sport,.row.mich.hb .sport *{color:var(--bandink)!important}
+.row.mich.trophy .sport,.row.mich.trophy .sport *{font-weight:700}
 /* HE WAS THERE: a star under the crest, grey on a loss */
 .tags.mdets{position:relative}
 .mstar{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px;
